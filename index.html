@@ -599,6 +599,23 @@ body {
 
 .bottom-sheet.active {
   transform: translateY(0);
+  pointer-events: auto;
+}
+
+/* 未開啟的抽屜不可攔截點擊（多抽屜共存時的必要處理） */
+.bottom-sheet:not(.active) {
+  pointer-events: none;
+}
+
+/* 登入抽屜：層級高於工具抽屜，避免互相攔截 */
+.login-sheet {
+  z-index: 1100;
+}
+
+.login-sheet .bottom-sheet-content {
+  /* 登入內容較短，不需要佔滿整屏 */
+  flex: 0 1 auto;
+  padding-top: var(--spacing-lg);
 }
 
 .bottom-sheet-handle {
@@ -869,9 +886,9 @@ body {
   <div class="bottom-sheet-content" id="sheetContent"></div>
 </div>
 
-<!-- 登入 / 帳號抽屜 -->
+<!-- 登入 / 帳號抽屜（獨立層級，疊在工具抽屜之上）-->
 <div class="bottom-sheet-overlay" id="loginOverlay" onclick="closeLoginSheet()"></div>
-<div class="bottom-sheet" id="loginSheet">
+<div class="bottom-sheet login-sheet" id="loginSheet">
   <div class="bottom-sheet-handle"></div>
   <div class="bottom-sheet-header">
     <div class="bottom-sheet-title" id="loginSheetTitle">雲端同步</div>
