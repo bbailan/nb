@@ -1,0 +1,1674 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0b0d0b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>作戰室</title>
+<style>
+/* ==================== 主題 ==================== */
+:root {
+  --bg:      #0b0d0b;
+  --panel:   #161916;
+  --panel2:  #202418;
+  --line:    #38423a;
+  --accent:  #b3ff40;
+  --warn:    #ff513c;
+  --gold:    #ffc740;
+  --dim:     #85947a;
+  --white:   #ffffff;
+  --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, "PingFang TC", "Noto Sans TC", monospace;
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  margin: 0; padding: 0;
+  height: 100%;
+  background: var(--bg);
+  color: var(--white);
+  font-family: var(--mono);
+  overscroll-behavior: none;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* ==================== 頂部列 ==================== */
+/* 嵌入 FENJIN 母體時，母體已提供返回鍵與標題列，
+   這個內部標題列會自動隱藏（由母體注入 .embedded 類別）。 */
+.topbar {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: calc(env(safe-area-inset-top, 0px) + 12px) 14px 12px;
+  border-bottom: 1px solid var(--line);
+  background: var(--bg);
+}
+
+body.embedded .topbar { display: none; }
+
+.topbar-title {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.topbar-actions { display: flex; gap: 8px; align-items: center; }
+
+.icon-btn {
+  appearance: none; border: 1px solid var(--line);
+  background: var(--panel); color: var(--dim);
+  width: 34px; height: 34px; border-radius: 8px;
+  font-size: 16px; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+  transition: color .18s, border-color .18s, background .18s;
+}
+.icon-btn:hover { color: var(--accent); border-color: var(--accent); }
+.icon-btn:active { background: var(--panel2); }
+
+/* ==================== 內容區 ==================== */
+.screen {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 12px 14px 28px;
+  display: none;
+}
+.screen.active { display: block; }
+
+/* ==================== 卡片 ==================== */
+.card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px;
+  margin-bottom: 12px;
+}
+.card.tight { padding: 10px; }
+
+.card-title {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--dim);
+  margin-bottom: 9px;
+}
+
+/* ==================== 狀態頭 ==================== */
+.status-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 10px; }
+.status-date { font-size: 11px; color: var(--dim); margin-bottom: 2px; }
+.status-title { font-size: 21px; font-weight: 800; letter-spacing: 0.02em; }
+.status-streak-label { font-size: 10px; color: var(--dim); text-align: right; }
+.status-streak-value { font-size: 19px; font-weight: 700; color: var(--gold); text-align: right; }
+
+.bar {
+  position: relative;
+  height: 8px;
+  background: rgba(56,66,58,.6);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.bar > i {
+  position: absolute; left: 0; top: 0; bottom: 0;
+  display: block;
+  border-radius: 2px;
+  transition: width .35s ease;
+}
+.bar.accent > i { background: var(--accent); }
+.bar.warn > i { background: var(--warn); }
+
+.bar-row {
+  display: flex; justify-content: space-between;
+  margin-top: 8px; font-size: 11px; color: var(--dim);
+}
+.bar-row b { font-size: 12px; font-weight: 700; }
+
+/* ==================== 現在任務卡 ==================== */
+.now-card {
+  border-radius: 10px;
+  padding: 13px;
+  margin-bottom: 12px;
+  background: var(--panel2);
+  border: 1px solid rgba(179,255,64,.55);
+  cursor: pointer;
+  display: block;
+  width: 100%;
+  text-align: left;
+  font-family: inherit;
+  color: inherit;
+}
+.now-card.idle {
+  background: var(--panel);
+  border-color: var(--line);
+  cursor: default;
+  display: flex; align-items: center; gap: 10px;
+}
+.now-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 9px; }
+.now-badge {
+  font-size: 10px; font-weight: 700;
+  background: var(--accent); color: #000;
+  padding: 2px 7px; border-radius: 3px;
+}
+.now-range { font-size: 10px; color: var(--dim); }
+.now-title { font-size: 18px; font-weight: 700; margin-bottom: 9px; }
+.now-clock { display: flex; align-items: baseline; gap: 7px; }
+.now-clock b { font-size: 33px; font-weight: 800; color: var(--accent); letter-spacing: -0.01em; }
+.now-clock span { font-size: 11px; color: var(--dim); }
+.now-clock em { margin-left: auto; font-style: normal; font-size: 10px; color: var(--dim); }
+.now-card .bar { margin-top: 9px; height: 6px; }
+.now-idle-title { font-size: 14px; font-weight: 700; }
+.now-idle-sub { font-size: 10px; color: var(--dim); margin-top: 3px; }
+
+/* ==================== 語錄 ==================== */
+.quote {
+  display: flex; align-items: center; gap: 8px;
+  margin: 0 0 12px; padding: 2px 0;
+}
+.quote i { display: block; width: 2px; height: 24px; background: var(--accent); flex-shrink: 0; }
+.quote span { font-size: 11px; color: var(--dim); line-height: 1.5; }
+
+/* ==================== 時間塊列 ==================== */
+.block-row {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  margin-bottom: 7px;
+  cursor: pointer;
+}
+.block-row.now { background: var(--panel2); border-color: rgba(179,255,64,.45); }
+.block-row.done .block-title { text-decoration: line-through; color: var(--dim); }
+
+.block-time { width: 50px; flex-shrink: 0; text-align: center; }
+.block-time b { display: block; font-size: 13px; font-weight: 700; }
+.block-time.now b { color: var(--accent); }
+.block-time span { display: block; font-size: 9px; color: var(--dim); }
+
+.block-bar { width: 3px; align-self: stretch; border-radius: 2px; flex-shrink: 0; }
+
+.block-body { flex: 1; min-width: 0; }
+.block-title { font-size: 14px; font-weight: 600; margin-bottom: 3px; }
+.block-meta { display: flex; gap: 6px; align-items: center; font-size: 10px; color: var(--dim); }
+.block-meta .cat { font-weight: 600; }
+.block-meta .goal { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 110px; }
+
+.block-check {
+  appearance: none; border: 0; background: none;
+  font-size: 21px; line-height: 1; cursor: pointer;
+  color: var(--dim); flex-shrink: 0; padding: 4px;
+}
+.block-check.on { color: var(--accent); }
+
+/* ==================== 復盤 ==================== */
+textarea.review-input {
+  width: 100%;
+  min-height: 78px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: var(--white);
+  font-family: var(--mono);
+  font-size: 13px;
+  padding: 7px;
+  resize: vertical;
+  outline: none;
+  line-height: 1.6;
+}
+textarea.review-input:focus { border-color: var(--accent); }
+
+.hint { font-size: 10px; color: var(--dim); margin-top: 6px; }
+
+/* ==================== 目標 ==================== */
+.goal-card { margin-bottom: 12px; }
+.goal-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 9px; }
+.goal-title { font-size: 16px; font-weight: 700; line-height: 1.4; }
+.goal-deadline { font-size: 12px; font-weight: 700; color: var(--gold); flex-shrink: 0; }
+.goal-deadline.over { color: var(--warn); }
+.goal-why { font-size: 11px; color: var(--dim); margin-bottom: 10px; line-height: 1.5; }
+.goal-foot { display: flex; justify-content: space-between; margin-top: 8px; font-size: 10px; color: var(--dim); }
+
+.empty {
+  text-align: center;
+  padding: 56px 20px;
+  color: var(--dim);
+  font-size: 13px;
+  line-height: 1.9;
+  white-space: pre-line;
+}
+
+/* ==================== 軍規 ==================== */
+.heat-grid { display: flex; gap: 6px; }
+.heat-cell { flex: 1; text-align: center; }
+.heat-cell i {
+  display: block;
+  height: 34px;
+  border-radius: 3px;
+  margin-bottom: 5px;
+}
+.heat-cell span { font-size: 9px; color: var(--dim); }
+
+.rule-row {
+  display: flex; align-items: center; gap: 10px;
+  padding: 12px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  margin-bottom: 7px;
+  cursor: pointer;
+  width: 100%;
+  text-align: left;
+  font-family: inherit;
+  color: inherit;
+}
+.rule-row.done { background: var(--panel2); border-color: rgba(179,255,64,.35); }
+.rule-row.done .rule-title { text-decoration: line-through; color: var(--dim); }
+.rule-icon { font-size: 19px; color: var(--dim); flex-shrink: 0; }
+.rule-icon.on { color: var(--accent); }
+.rule-body { flex: 1; min-width: 0; }
+.rule-title { font-size: 13px; font-weight: 600; margin-bottom: 3px; }
+.rule-penalty { font-size: 10px; color: rgba(255,81,60,.85); }
+.rule-del {
+  appearance: none; border: 0; background: none;
+  color: var(--dim); font-size: 15px; cursor: pointer; padding: 6px; flex-shrink: 0;
+}
+.rule-del:hover { color: var(--warn); }
+
+/* ==================== 戰報 ==================== */
+.stat-grid { display: flex; gap: 10px; margin-bottom: 12px; }
+.stat-card {
+  flex: 1;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 10px;
+  min-width: 0;
+}
+.stat-label { font-size: 9px; color: var(--dim); margin-bottom: 5px; }
+.stat-value { display: flex; align-items: baseline; gap: 2px; }
+.stat-value b { font-size: 23px; font-weight: 800; line-height: 1; }
+.stat-value span { font-size: 10px; color: var(--dim); }
+
+.chart {
+  display: flex; align-items: flex-end; gap: 10px;
+  height: 150px; padding-top: 6px;
+}
+.chart-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 5px; height: 100%; justify-content: flex-end; }
+.chart-pct { font-size: 9px; color: var(--dim); }
+.chart-bar { width: 100%; border-radius: 2px; min-height: 4px; }
+.chart-day { font-size: 9px; color: var(--dim); }
+
+.rank-row { display: flex; align-items: center; gap: 8px; padding: 5px 0; }
+.rank-name { font-size: 12px; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rank-val { font-size: 11px; font-weight: 700; }
+
+/* ==================== 底部導航 ==================== */
+.tabbar {
+  flex-shrink: 0;
+  display: flex;
+  border-top: 1px solid var(--line);
+  background: var(--bg);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+.tabbar button {
+  flex: 1;
+  appearance: none; border: 0; background: none;
+  color: var(--dim);
+  font-family: var(--mono);
+  font-size: 10px;
+  padding: 8px 0 9px;
+  cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  transition: color .18s;
+}
+.tabbar button i { font-size: 17px; font-style: normal; line-height: 1; }
+.tabbar button.active { color: var(--accent); }
+
+/* ==================== 底部抽屜 ==================== */
+.sheet-overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,.62);
+  opacity: 0; pointer-events: none;
+  transition: opacity .25s ease;
+  z-index: 200;
+}
+.sheet-overlay.active { opacity: 1; pointer-events: auto; }
+
+.sheet {
+  position: fixed;
+  left: 0; right: 0; bottom: 0;
+  background: var(--panel);
+  border-top: 1px solid var(--line);
+  border-radius: 14px 14px 0 0;
+  transform: translateY(102%);
+  transition: transform .3s cubic-bezier(.32,.72,0,1);
+  z-index: 201;
+  max-height: 88vh;
+  display: flex;
+  flex-direction: column;
+}
+.sheet.active { transform: translateY(0); }
+
+.sheet-head {
+  flex-shrink: 0;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 16px 10px;
+}
+.sheet-head h3 { margin: 0; font-size: 14px; font-weight: 700; }
+.sheet-close {
+  appearance: none; border: 1px solid var(--line); background: var(--bg);
+  color: var(--dim); width: 30px; height: 30px; border-radius: 50%;
+  font-size: 15px; cursor: pointer; line-height: 1;
+}
+.sheet-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 0 16px calc(env(safe-area-inset-bottom, 0px) + 18px);
+}
+
+/* 表單 */
+.field { margin-bottom: 12px; }
+.field label { display: block; font-size: 10px; color: var(--dim); margin-bottom: 5px; letter-spacing: 0.04em; }
+.field input, .field select, .field textarea {
+  width: 100%;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  color: var(--white);
+  font-family: var(--mono);
+  font-size: 13px;
+  padding: 10px;
+  outline: none;
+}
+.field input:focus, .field select:focus, .field textarea:focus { border-color: var(--accent); }
+.field textarea { min-height: 62px; resize: vertical; line-height: 1.6; }
+.field select { appearance: none; }
+
+.stepper-row { display: flex; align-items: center; gap: 8px; }
+.stepper-row input { flex: 1; text-align: center; }
+.stepper-btn {
+  appearance: none; border: 1px solid var(--line); background: var(--panel2);
+  color: var(--accent); width: 38px; height: 38px; border-radius: 7px;
+  font-size: 17px; cursor: pointer; flex-shrink: 0; line-height: 1;
+}
+.stepper-btn:active { background: var(--line); }
+
+.btn {
+  appearance: none; border: 0; border-radius: 8px;
+  font-family: var(--mono); font-size: 14px; font-weight: 700;
+  padding: 13px; width: 100%; cursor: pointer;
+  transition: filter .18s, background .18s;
+}
+.btn-primary { background: var(--accent); color: #000; }
+.btn-primary:hover { filter: brightness(1.08); }
+.btn-ghost { background: transparent; color: var(--warn); border: 1px solid rgba(255,81,60,.4); }
+.btn-ghost:hover { background: rgba(255,81,60,.08); }
+.btn-line { background: var(--panel2); color: var(--white); border: 1px solid var(--line); font-size: 13px; padding: 11px; }
+.btn-line:hover { border-color: var(--dim); }
+
+.divider { height: 1px; background: var(--line); margin: 14px 0; }
+
+.list-row {
+  display: flex; align-items: center; gap: 9px;
+  padding: 9px 0; border-bottom: 1px solid rgba(56,66,58,.5);
+}
+.list-row:last-child { border-bottom: 0; }
+.list-row time { font-size: 12px; color: var(--dim); width: 46px; flex-shrink: 0; }
+.list-row span { flex: 1; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.list-del { appearance: none; border: 0; background: none; color: var(--warn); font-size: 14px; cursor: pointer; padding: 4px; }
+
+/* ==================== 專注模式 ==================== */
+.focus-screen {
+  position: fixed; inset: 0;
+  background: var(--bg);
+  z-index: 300;
+  display: none;
+  flex-direction: column;
+  padding: calc(env(safe-area-inset-top, 0px) + 16px) 24px calc(env(safe-area-inset-bottom, 0px) + 26px);
+}
+.focus-screen.active { display: flex; }
+
+.focus-head { display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; }
+.focus-head span { font-size: 11px; font-weight: 700; color: var(--dim); letter-spacing: 0.05em; }
+.focus-close {
+  appearance: none; border: 0; background: none;
+  color: var(--dim); font-size: 20px; cursor: pointer; padding: 6px; line-height: 1;
+}
+
+.focus-body { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; min-height: 0; }
+
+.focus-cat {
+  font-size: 11px; padding: 4px 11px; border-radius: 999px;
+  border: 1px solid currentColor; margin-bottom: 12px;
+}
+.focus-title {
+  font-size: 24px; font-weight: 800; text-align: center;
+  padding: 0 16px; line-height: 1.35;
+  margin-bottom: 26px;
+}
+
+.focus-ring { position: relative; width: 236px; height: 236px; flex-shrink: 0; }
+.focus-ring svg { transform: rotate(-90deg); display: block; }
+.focus-ring-txt {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+}
+.focus-clock { font-size: 41px; font-weight: 800; letter-spacing: -0.02em; }
+.focus-remain { font-size: 11px; color: var(--dim); }
+
+.focus-motto {
+  font-size: 12px; color: var(--dim); text-align: center;
+  padding: 0 14px; margin-top: 26px; line-height: 1.7;
+}
+
+.focus-actions { flex-shrink: 0; display: flex; flex-direction: column; gap: 11px; }
+
+.toast {
+  position: fixed;
+  left: 50%; bottom: 96px;
+  transform: translateX(-50%) translateY(14px);
+  background: var(--panel2);
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 700;
+  padding: 10px 18px;
+  border-radius: 999px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .25s, transform .25s;
+  z-index: 400;
+  max-width: 84vw;
+  text-align: center;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* ==================== 浮動同步指示 ==================== */
+.sync-dot {
+  position: fixed;
+  right: 10px; top: calc(env(safe-area-inset-top, 0px) + 12px);
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--dim);
+  opacity: .45;
+  z-index: 90;
+  transition: opacity .25s, background .25s;
+}
+.sync-dot.on { background: var(--accent); opacity: 1; box-shadow: 0 0 8px rgba(179,255,64,.8); }
+
+@media (max-width: 360px) {
+  .focus-ring { width: 200px; height: 200px; }
+  .focus-clock { font-size: 35px; }
+  .status-title { font-size: 19px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ==================== 頂部列 ==================== -->
+<header class="topbar">
+  <div class="topbar-title" id="topTitle">作戰室</div>
+  <div class="topbar-actions">
+    <button class="icon-btn" id="btnPlan" type="button" aria-label="課表編輯">⚙</button>
+  </div>
+</header>
+
+<!-- ==================== 畫面：作戰 ==================== -->
+<section class="screen active" id="screenToday">
+  <div class="card">
+    <div class="status-head">
+      <div>
+        <div class="status-date" id="todayDate">—</div>
+        <div class="status-title">今日作戰</div>
+      </div>
+      <div>
+        <div class="status-streak-label">連續達標</div>
+        <div class="status-streak-value" id="streakValue">0 天</div>
+      </div>
+    </div>
+    <div class="bar" id="todayBar"><i style="width:0%"></i></div>
+    <div class="bar-row">
+      <span id="todayDone">完成 0/0</span>
+      <b id="todayPct">0%</b>
+    </div>
+  </div>
+
+  <div id="nowCard"></div>
+
+  <div class="quote"><i></i><span id="quoteText">—</span></div>
+
+  <div id="blockList"></div>
+
+  <div class="card">
+    <div class="card-title">今日復盤</div>
+    <textarea class="review-input" id="reviewInput" placeholder="今天哪一步拖了後腿？明天怎麼堵住它？"></textarea>
+    <div class="hint">一句話：今天哪一步拖了後腿？明天怎麼堵住它？</div>
+  </div>
+</section>
+
+<!-- ==================== 畫面：目標 ==================== -->
+<section class="screen" id="screenGoals">
+  <div id="goalList"></div>
+</section>
+
+<!-- ==================== 畫面：軍規 ==================== -->
+<section class="screen" id="screenRules">
+  <div class="card">
+    <div class="card-title">近 7 日達標熱力</div>
+    <div class="heat-grid" id="heatGrid"></div>
+  </div>
+  <div id="ruleList"></div>
+</section>
+
+<!-- ==================== 畫面：戰報 ==================== -->
+<section class="screen" id="screenReport">
+  <div class="stat-grid">
+    <div class="stat-card">
+      <div class="stat-label">連續達標</div>
+      <div class="stat-value"><b id="rpStreak" style="color:var(--gold)">0</b><span>天</span></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">近 7 日完成</div>
+      <div class="stat-value"><b id="rpWeek" style="color:var(--accent)">0</b><span>塊</span></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">平均達成</div>
+      <div class="stat-value"><b id="rpAvg" style="color:var(--accent)">0</b><span>%</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">近 7 日達成率</div>
+    <div class="chart" id="reportChart"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">任務履約排行（近 7 日）</div>
+    <div id="rankList"></div>
+  </div>
+</section>
+
+<!-- ==================== 底部導航 ==================== -->
+<nav class="tabbar">
+  <button type="button" data-screen="screenToday" class="active"><i>🔥</i>作戰</button>
+  <button type="button" data-screen="screenGoals"><i>🎯</i>目標</button>
+  <button type="button" data-screen="screenRules"><i>🛡️</i>軍規</button>
+  <button type="button" data-screen="screenReport"><i>📊</i>戰報</button>
+</nav>
+
+<!-- ==================== 課表編輯抽屜 ==================== -->
+<div class="sheet-overlay" id="planOverlay"></div>
+<div class="sheet" id="planSheet">
+  <div class="sheet-head">
+    <h3>課表編輯</h3>
+    <button class="sheet-close" id="planClose" type="button">✕</button>
+  </div>
+  <div class="sheet-body">
+    <div class="card tight">
+      <div class="card-title">新增時間塊</div>
+      <div class="field">
+        <label for="planTitle">任務名稱</label>
+        <input type="text" id="planTitle" placeholder="例：晨練 · 體能">
+      </div>
+      <div class="field">
+        <label for="planCat">分類</label>
+        <select id="planCat">
+          <option value="training">體能</option>
+          <option value="learning">學習</option>
+          <option value="work">輸出</option>
+          <option value="review">復盤</option>
+          <option value="recovery">恢復</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="planStart">開始時間</label>
+        <div class="stepper-row">
+          <button class="stepper-btn" type="button" data-step="start,-15">−</button>
+          <input type="text" id="planStart" value="06:00" readonly>
+          <button class="stepper-btn" type="button" data-step="start,15">+</button>
+        </div>
+      </div>
+      <div class="field">
+        <label for="planDuration">時長（分鐘）</label>
+        <div class="stepper-row">
+          <button class="stepper-btn" type="button" data-step="duration,-15">−</button>
+          <input type="text" id="planDuration" value="60" readonly>
+          <button class="stepper-btn" type="button" data-step="duration,15">+</button>
+        </div>
+      </div>
+      <div class="field">
+        <label for="planGoal">關聯目標</label>
+        <select id="planGoal"><option value="">無</option></select>
+      </div>
+      <button class="btn btn-primary" id="planAdd" type="button">加入課表</button>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="card tight">
+      <div class="card-title" id="planCount">現有課表（0 項）</div>
+      <div id="planList"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 新增目標抽屜 ==================== -->
+<div class="sheet-overlay" id="goalOverlay"></div>
+<div class="sheet" id="goalSheet">
+  <div class="sheet-head">
+    <h3>新增目標</h3>
+    <button class="sheet-close" id="goalClose" type="button">✕</button>
+  </div>
+  <div class="sheet-body">
+    <div class="field">
+      <label for="goalTitleInput">目標（具體、可驗證、有期限）</label>
+      <input type="text" id="goalTitleInput" placeholder="例：3 個月內體脂降到 15%">
+    </div>
+    <div class="field">
+      <label for="goalWhyInput">為什麼必須做到？（寫給自己看）</label>
+      <textarea id="goalWhyInput" placeholder="寫下你的理由"></textarea>
+    </div>
+    <div class="field">
+      <label for="goalDeadlineInput">截止日期</label>
+      <input type="date" id="goalDeadlineInput">
+    </div>
+    <button class="btn btn-primary" id="goalSave" type="button">儲存</button>
+  </div>
+</div>
+
+<!-- ==================== 新增軍規抽屜 ==================== -->
+<div class="sheet-overlay" id="ruleOverlay"></div>
+<div class="sheet" id="ruleSheet">
+  <div class="sheet-head">
+    <h3>新增軍規</h3>
+    <button class="sheet-close" id="ruleClose" type="button">✕</button>
+  </div>
+  <div class="sheet-body">
+    <div class="field">
+      <label for="ruleTitleInput">不可妥協的行為</label>
+      <input type="text" id="ruleTitleInput" placeholder="例：起床後 30 分鐘內不碰手機">
+    </div>
+    <div class="field">
+      <label for="rulePenaltyInput">違規罰則</label>
+      <input type="text" id="rulePenaltyInput" placeholder="例：俯臥撐 50 個">
+    </div>
+    <button class="btn btn-primary" id="ruleSave" type="button">寫入軍規</button>
+  </div>
+</div>
+
+<!-- ==================== 專注模式 ==================== -->
+<div class="focus-screen" id="focusScreen">
+  <div class="focus-head">
+    <span>戰術專注模式</span>
+    <button class="focus-close" id="focusClose" type="button" aria-label="關閉">✕</button>
+  </div>
+  <div class="focus-body">
+    <div class="focus-cat" id="focusCat">恢復</div>
+    <div class="focus-title" id="focusTitle">—</div>
+    <div class="focus-ring">
+      <svg width="236" height="236" viewBox="0 0 236 236">
+        <circle cx="118" cy="118" r="113" fill="none" stroke="#38423a" stroke-width="10"></circle>
+        <circle id="focusArc" cx="118" cy="118" r="113" fill="none" stroke="#b3ff40"
+                stroke-width="10" stroke-linecap="round"
+                stroke-dasharray="709.9" stroke-dashoffset="0"></circle>
+      </svg>
+      <div class="focus-ring-txt">
+        <div class="focus-clock" id="focusClock">00:00</div>
+        <div class="focus-remain">剩餘</div>
+      </div>
+    </div>
+    <div class="focus-motto">把手機關掉。把門關上。只做這一件事。</div>
+  </div>
+  <div class="focus-actions">
+    <button class="btn btn-primary" id="focusDone" type="button">完成打卡</button>
+    <button class="btn btn-ghost" id="focusQuit" type="button">放棄</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<div class="sync-dot" id="syncDot" title="同步狀態"></div>
+
+<script>
+/* ==========================================================================
+   作戰室 — War Room
+   由 SwiftUI 版本轉換為 Web，繁體中文。
+   支援 FENJIN 母體 App 的雲端同步（透過 postMessage 橋接）。
+   ========================================================================== */
+
+/* ---------- 主題色（供 JS 使用）---------- */
+const CATEGORY = {
+  training: { label: '體能', color: '#ff7340' },
+  learning: { label: '學習', color: '#59bfff' },
+  work:     { label: '輸出', color: '#ffc740' },
+  review:   { label: '復盤', color: '#bf8cff' },
+  recovery: { label: '恢復', color: '#85947a' }
+};
+
+const QUOTES = [
+  '紀律不是約束，是把你送抵目標的軌道。',
+  '你不需要動力，你需要的是不談判的執行。',
+  '今天偷的懶，明天要用加倍的痛苦償還。',
+  '情緒會騙你，數據不會。',
+  '完成，比完美重要；開始，比計畫重要。',
+  '連著做 21 天，它就不再是選擇，而是身分。'
+];
+
+/* ---------- 工具函數 ---------- */
+function uid() {
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
+    const r = Math.random() * 16 | 0;
+    const v = c === 'x' ? r : (r & 0x3 | 0x8);
+    return v.toString(16);
+  });
+}
+
+function dayKey(date) {
+  const d = date || new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return y + '-' + m + '-' + day;
+}
+
+function timeStr(minutes) {
+  const m = ((minutes % 1440) + 1440) % 1440;
+  return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+}
+
+function clockStr(seconds) {
+  const s = Math.max(0, seconds);
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  const sec = s % 60;
+  return h > 0
+    ? h + ':' + String(m).padStart(2, '0') + ':' + String(sec).padStart(2, '0')
+    : String(m).padStart(2, '0') + ':' + String(sec).padStart(2, '0');
+}
+
+function addDays(date, n) {
+  const d = new Date(date.getTime());
+  d.setDate(d.getDate() + n);
+  return d;
+}
+
+function startOfDay(date) {
+  const d = new Date(date.getTime());
+  d.setHours(0, 0, 0, 0);
+  return d;
+}
+
+function escapeHtml(str) {
+  return String(str == null ? '' : str)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+/* ---------- 初始資料 ---------- */
+function seedBlocks() {
+  return [
+    { title: '起床 · 洗漱 · 冷水', startMinutes: 330,  durationMinutes: 30,  category: 'recovery' },
+    { title: '晨練 · 體能',        startMinutes: 360,  durationMinutes: 60,  category: 'training' },
+    { title: '早餐 · 補給',        startMinutes: 420,  durationMinutes: 30,  category: 'recovery' },
+    { title: '深度學習 #1',        startMinutes: 450,  durationMinutes: 90,  category: 'learning' },
+    { title: '休息 · 斷網',        startMinutes: 540,  durationMinutes: 15,  category: 'recovery' },
+    { title: '核心輸出 #1',        startMinutes: 555,  durationMinutes: 105, category: 'work' },
+    { title: '午餐',              startMinutes: 690,  durationMinutes: 60,  category: 'recovery' },
+    { title: '午休',              startMinutes: 750,  durationMinutes: 30,  category: 'recovery' },
+    { title: '技能訓練 #2',        startMinutes: 780,  durationMinutes: 120, category: 'learning' },
+    { title: '力量訓練',           startMinutes: 900,  durationMinutes: 60,  category: 'training' },
+    { title: '核心輸出 #2',        startMinutes: 990,  durationMinutes: 90,  category: 'work' },
+    { title: '晚餐',              startMinutes: 1080, durationMinutes: 60,  category: 'recovery' },
+    { title: '閱讀',              startMinutes: 1170, durationMinutes: 60,  category: 'learning' },
+    { title: '復盤 · 明日計畫',     startMinutes: 1230, durationMinutes: 30,  category: 'review' },
+    { title: '手機離手 · 斷網',     startMinutes: 1260, durationMinutes: 60,  category: 'recovery' },
+    { title: '熄燈',              startMinutes: 1320, durationMinutes: 60,  category: 'recovery' }
+  ].map(b => ({ id: uid(), note: '', goalID: null, completedDays: [], ...b }));
+}
+
+function seedRules() {
+  return [
+    { title: '起床後 30 分鐘內不碰手機', penalty: '俯臥撐 50 個' },
+    { title: '訓練未完成不進食',           penalty: '取消當日娛樂 30 分鐘' },
+    { title: '手機不上床',                penalty: '次日早起提前 30 分鐘' },
+    { title: '每日復盤必寫',              penalty: '抄寫目標 10 遍' }
+  ].map(r => ({ id: uid(), ...r }));
+}
+
+function seedGoals() {
+  const dl = new Date();
+  dl.setMonth(dl.getMonth() + 3);
+  return [{
+    id: uid(),
+    title: '示例：3 個月內完成核心技能認證',
+    why: '證明我能把一件事做到極致',
+    deadline: dayKey(dl)
+  }];
+}
+
+/* ==========================================================================
+   狀態儲存
+   ========================================================================== */
+const STORAGE_KEY = 'fenjin_war_room_v1';
+const SYNC_KEY = 'fenjin_war_room_sync';
+
+let state = {
+  blocks: [],
+  goals: [],
+  rules: [],
+  ruleLog: {},     // { '2026-12-05': [ruleId, ...] }
+  reviews: {},     // { '2026-12-05': '...' }
+  strictMode: true
+};
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const snap = JSON.parse(raw);
+      if (snap && Array.isArray(snap.blocks)) {
+        state = Object.assign({
+          blocks: [], goals: [], rules: [], ruleLog: {}, reviews: {}, strictMode: true
+        }, snap);
+        return;
+      }
+    }
+  } catch (e) { /* 資料損毀 → 重新初始化 */ }
+
+  state.blocks = seedBlocks();
+  state.rules = seedRules();
+  state.goals = seedGoals();
+  saveState();
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (e) { /* 儲存空間不足 */ }
+  notifyParent();
+}
+
+/* ==========================================================================
+   統計運算
+   ========================================================================== */
+function blocksSorted() {
+  return state.blocks.slice().sort((a, b) => a.startMinutes - b.startMinutes);
+}
+
+function isDone(block, date) {
+  return (block.completedDays || []).includes(dayKey(date || new Date()));
+}
+
+function toggleBlock(block) {
+  const b = state.blocks.find(x => x.id === block.id);
+  if (!b) return;
+  const k = dayKey();
+  const arr = b.completedDays || (b.completedDays = []);
+  const i = arr.indexOf(k);
+  if (i === -1) arr.push(k); else arr.splice(i, 1);
+  saveState();
+}
+
+function markDone(block) {
+  const b = state.blocks.find(x => x.id === block.id);
+  if (!b) return;
+  const k = dayKey();
+  const arr = b.completedDays || (b.completedDays = []);
+  if (!arr.includes(k)) arr.push(k);
+  saveState();
+}
+
+function doneCount(date) {
+  const k = dayKey(date);
+  return state.blocks.filter(b => (b.completedDays || []).includes(k)).length;
+}
+
+function rate(date) {
+  if (!state.blocks.length) return 0;
+  return doneCount(date) / state.blocks.length;
+}
+
+function isQualified(date) {
+  return state.blocks.length > 0 && rate(date) >= 0.8;
+}
+
+function streak() {
+  let count = 0;
+  let d = new Date();
+  if (!isQualified(d)) d = addDays(d, -1);
+  let guard = 0;
+  while (isQualified(d) && guard < 1000) {
+    count++;
+    d = addDays(d, -1);
+    guard++;
+  }
+  return count;
+}
+
+function last7Days() {
+  const out = [];
+  for (let i = 6; i >= 0; i--) {
+    const d = addDays(new Date(), -i);
+    out.push({ date: d, rate: rate(d) });
+  }
+  return out;
+}
+
+function weekDone() {
+  let n = 0;
+  for (let i = 0; i < 7; i++) n += doneCount(addDays(new Date(), -i));
+  return n;
+}
+
+function avg7() {
+  const d = last7Days();
+  if (!d.length) return 0;
+  return d.reduce((s, x) => s + x.rate, 0) / d.length;
+}
+
+function nowMinutes(date) {
+  const d = date || new Date();
+  return d.getHours() * 60 + d.getMinutes();
+}
+
+function currentBlock(now) {
+  const m = nowMinutes(now);
+  return blocksSorted().find(b => m >= b.startMinutes && m < b.startMinutes + b.durationMinutes) || null;
+}
+
+function nextBlock(now) {
+  const m = nowMinutes(now);
+  return blocksSorted().find(b => m < b.startMinutes) || null;
+}
+
+function goalProgress(goal) {
+  const related = state.blocks.filter(b => b.goalID === goal.id);
+  if (!related.length) return 0;
+  let done = 0, total = 0;
+  for (let i = 0; i < 7; i++) {
+    const k = dayKey(addDays(new Date(), -i));
+    related.forEach(b => {
+      total++;
+      if ((b.completedDays || []).includes(k)) done++;
+    });
+  }
+  return total === 0 ? 0 : done / total;
+}
+
+function completionRate(block) {
+  let done = 0;
+  for (let i = 0; i < 7; i++) {
+    if ((block.completedDays || []).includes(dayKey(addDays(new Date(), -i)))) done++;
+  }
+  return done / 7;
+}
+
+/* ---------- 軍規 ---------- */
+function isRuleDone(rule, date) {
+  const arr = state.ruleLog[dayKey(date || new Date())] || [];
+  return arr.includes(rule.id);
+}
+
+function toggleRule(rule) {
+  const k = dayKey();
+  const arr = state.ruleLog[k] || (state.ruleLog[k] = []);
+  const i = arr.indexOf(rule.id);
+  if (i === -1) arr.push(rule.id); else arr.splice(i, 1);
+  saveState();
+}
+
+/* ---------- 復盤 ---------- */
+function reviewText() {
+  return state.reviews[dayKey()] || '';
+}
+function setReview(text) {
+  state.reviews[dayKey()] = text;
+  saveState();
+}
+
+/* ==========================================================================
+   渲染
+   ========================================================================== */
+const $ = id => document.getElementById(id);
+
+function renderAll() {
+  renderToday();
+  renderGoals();
+  renderRules();
+  renderReport();
+}
+
+/* ---------- 今日作戰 ---------- */
+function renderToday() {
+  const now = new Date();
+  const rateVal = rate(now);
+  const done = doneCount(now);
+  const total = state.blocks.length;
+  const qualified = rateVal >= 0.8;
+
+  // 日期
+  const wd = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'][now.getDay()];
+  $('todayDate').textContent = (now.getMonth() + 1) + ' 月 ' + now.getDate() + ' 日 · ' + wd;
+
+  // 連續達標
+  $('streakValue').textContent = streak() + ' 天';
+
+  // 進度條
+  const bar = $('todayBar');
+  bar.className = 'bar ' + (qualified ? 'accent' : 'warn');
+  bar.querySelector('i').style.width = Math.max(0, rateVal * 100) + '%';
+  $('todayDone').textContent = '完成 ' + done + '/' + total;
+  const pctEl = $('todayPct');
+  pctEl.textContent = Math.round(rateVal * 100) + '%';
+  pctEl.style.color = qualified ? 'var(--accent)' : 'var(--warn)';
+
+  // 語錄
+  $('quoteText').textContent = QUOTES[now.getDate() % QUOTES.length];
+
+  renderNowCard();
+  renderBlockList();
+
+  // 復盤
+  const rv = $('reviewInput');
+  if (document.activeElement !== rv) rv.value = reviewText();
+}
+
+function renderNowCard() {
+  const box = $('nowCard');
+  const cur = currentBlock();
+  const nxt = nextBlock();
+
+  if (!cur) {
+    box.innerHTML = `
+      <div class="now-card idle">
+        <div style="font-size:20px">⏳</div>
+        <div style="flex:1;min-width:0">
+          <div class="now-idle-title">待命中</div>
+          <div class="now-idle-sub">${nxt
+            ? '下一任務 ' + timeStr(nxt.startMinutes) + ' · ' + escapeHtml(nxt.title)
+            : '今日課表已全部結束，準備復盤。'}</div>
+        </div>
+      </div>`;
+    return;
+  }
+
+  const remain = remainingSeconds(cur);
+  const total = Math.max(1, cur.durationMinutes * 60);
+  const progress = 1 - remain / total;
+  const finished = isDone(cur);
+
+  box.innerHTML = `
+    <button class="now-card" type="button" id="nowEnter">
+      <div class="now-top">
+        <span class="now-badge">執行中</span>
+        <span class="now-range">${timeStr(cur.startMinutes)} – ${timeStr(cur.startMinutes + cur.durationMinutes)}</span>
+      </div>
+      <div class="now-title">${escapeHtml(cur.title)}</div>
+      <div class="now-clock">
+        <b id="nowClock">${clockStr(remain)}</b>
+        <span>剩餘</span>
+        <em>${finished ? '已完成 ✓' : '點此進入專注'}</em>
+      </div>
+      <div class="bar accent"><i style="width:${Math.max(0, progress * 100)}%"></i></div>
+    </button>`;
+
+  $('nowEnter').onclick = () => {
+    if (finished) { toggleBlock(cur); renderAll(); }
+    else openFocus(cur);
+  };
+}
+
+function remainingSeconds(block, now) {
+  const d = now || new Date();
+  const nowSec = d.getHours() * 3600 + d.getMinutes() * 60 + d.getSeconds();
+  return Math.max(0, (block.startMinutes + block.durationMinutes) * 60 - nowSec);
+}
+
+function renderBlockList() {
+  const list = $('blockList');
+  const cur = currentBlock();
+  list.innerHTML = '';
+
+  blocksSorted().forEach(b => {
+    const done = isDone(b);
+    const isNow = cur && cur.id === b.id;
+    const cat = CATEGORY[b.category] || CATEGORY.recovery;
+    const goal = state.goals.find(g => g.id === b.goalID);
+
+    const row = document.createElement('div');
+    row.className = 'block-row' + (isNow ? ' now' : '') + (done ? ' done' : '');
+    row.innerHTML = `
+      <div class="block-time ${isNow ? 'now' : ''}">
+        <b>${timeStr(b.startMinutes)}</b>
+        <span>${timeStr(b.startMinutes + b.durationMinutes)}</span>
+      </div>
+      <div class="block-bar" style="background:${cat.color}"></div>
+      <div class="block-body">
+        <div class="block-title">${escapeHtml(b.title)}</div>
+        <div class="block-meta">
+          <span class="cat" style="color:${cat.color}">${cat.label}</span>
+          ${goal ? '<span class="goal">→ ' + escapeHtml(goal.title) + '</span>' : ''}
+          <span>${b.durationMinutes}min</span>
+        </div>
+      </div>
+      <button class="block-check ${done ? 'on' : ''}" type="button" aria-label="切換完成">${done ? '☑' : '☐'}</button>`;
+
+    row.querySelector('.block-check').onclick = e => {
+      e.stopPropagation();
+      toggleBlock(b);
+      renderAll();
+    };
+    row.onclick = () => { if (!done) openFocus(b); };
+
+    list.appendChild(row);
+  });
+}
+
+/* ---------- 目標 ---------- */
+function renderGoals() {
+  const box = $('goalList');
+  if (!state.goals.length) {
+    box.innerHTML = '<div class="empty">還沒有目標。\n沒有目標的訓練，只是消耗。</div>';
+    return;
+  }
+
+  box.innerHTML = '';
+  state.goals.forEach(g => {
+    const prog = goalProgress(g);
+    const days = Math.ceil((startOfDay(new Date(g.deadline)) - startOfDay(new Date())) / 86400000);
+    const linked = state.blocks.filter(b => b.goalID === g.id).length;
+
+    const card = document.createElement('div');
+    card.className = 'card goal-card';
+    card.innerHTML = `
+      <div class="goal-head">
+        <div class="goal-title">${escapeHtml(g.title)}</div>
+        <div class="goal-deadline ${days < 0 ? 'over' : ''}">${days >= 0 ? 'D-' + days : '逾期'}</div>
+      </div>
+      ${g.why ? '<div class="goal-why">「' + escapeHtml(g.why) + '」</div>' : ''}
+      <div class="bar accent"><i style="width:${Math.max(0, prog * 100)}%"></i></div>
+      <div class="goal-foot">
+        <span>近 7 日達成 ${Math.round(prog * 100)}%</span>
+        <span>${linked} 個時間塊</span>
+      </div>`;
+    box.appendChild(card);
+  });
+}
+
+/* ---------- 軍規 ---------- */
+function renderRules() {
+  // 熱力圖
+  const heat = $('heatGrid');
+  heat.innerHTML = '';
+  last7Days().forEach(d => {
+    const cell = document.createElement('div');
+    cell.className = 'heat-cell';
+    const bg = d.rate >= 0.8 ? 'var(--accent)'
+             : d.rate >= 0.5 ? 'rgba(255,199,64,.8)'
+             : d.rate > 0 ? 'rgba(255,81,60,.7)'
+             : 'rgba(56,66,58,.4)';
+    const label = ['日', '一', '二', '三', '四', '五', '六'][d.date.getDay()];
+    cell.innerHTML = `<i style="background:${bg}"></i><span>${label}</span>`;
+    heat.appendChild(cell);
+  });
+
+  // 軍規列表
+  const list = $('ruleList');
+  list.innerHTML = '';
+  state.rules.forEach(r => {
+    const done = isRuleDone(r);
+    const row = document.createElement('button');
+    row.type = 'button';
+    row.className = 'rule-row' + (done ? ' done' : '');
+    row.innerHTML = `
+      <span class="rule-icon ${done ? 'on' : ''}">${done ? '🛡️' : '⬜'}</span>
+      <span class="rule-body">
+        <span class="rule-title" style="display:block">${escapeHtml(r.title)}</span>
+        <span class="rule-penalty" style="display:block">違規罰則：${escapeHtml(r.penalty)}</span>
+      </span>
+      <span class="rule-del" role="button" aria-label="刪除">🗑</span>`;
+
+    row.onclick = e => {
+      if (e.target.closest('.rule-del')) {
+        e.stopPropagation();
+        if (confirm('確定刪除此條軍規？')) {
+          state.rules = state.rules.filter(x => x.id !== r.id);
+          saveState();
+          renderAll();
+        }
+        return;
+      }
+      toggleRule(r);
+      renderAll();
+    };
+    list.appendChild(row);
+  });
+
+  // 新增軍規
+  const add = document.createElement('div');
+  add.className = 'card';
+  add.innerHTML = `
+    <div class="card-title">新增軍規</div>
+    <div class="field">
+      <input type="text" id="newRuleTitle" placeholder="不可妥協的行為">
+    </div>
+    <div class="field">
+      <input type="text" id="newRulePenalty" placeholder="違規罰則">
+    </div>
+    <button class="btn btn-line" id="newRuleBtn" type="button">寫入軍規</button>`;
+  list.appendChild(add);
+
+  $('newRuleBtn').onclick = () => {
+    const t = $('newRuleTitle').value.trim();
+    if (!t) { showToast('請先填寫軍規內容'); return; }
+    const p = $('newRulePenalty').value.trim() || '自訂懲罰';
+    state.rules.push({ id: uid(), title: t, penalty: p });
+    saveState();
+    renderAll();
+    showToast('已寫入軍規');
+  };
+}
+
+/* ---------- 戰報 ---------- */
+function renderReport() {
+  $('rpStreak').textContent = streak();
+  $('rpWeek').textContent = weekDone();
+  $('rpAvg').textContent = Math.round(avg7() * 100);
+
+  // 柱狀圖
+  const chart = $('reportChart');
+  chart.innerHTML = '';
+  last7Days().forEach(d => {
+    const col = document.createElement('div');
+    col.className = 'chart-col';
+    const color = d.rate >= 0.8 ? 'var(--accent)' : 'rgba(255,81,60,.85)';
+    col.innerHTML = `
+      <span class="chart-pct">${Math.round(d.rate * 100)}</span>
+      <div class="chart-bar" style="height:${Math.max(4, 110 * d.rate)}px;background:${color}"></div>
+      <span class="chart-day">${d.date.getMonth() + 1}/${d.date.getDate()}</span>`;
+    chart.appendChild(col);
+  });
+
+  // 排行
+  const rank = $('rankList');
+  const sorted = state.blocks.slice().sort((a, b) => completionRate(b) - completionRate(a));
+  if (!sorted.length) {
+    rank.innerHTML = '<div class="hint">暫無資料</div>';
+    return;
+  }
+  rank.innerHTML = sorted.slice(0, 6).map(b => {
+    const r = completionRate(b);
+    const color = r >= 0.8 ? 'var(--accent)' : 'var(--warn)';
+    return `<div class="rank-row">
+      <span class="rank-name">${escapeHtml(b.title)}</span>
+      <span class="rank-val" style="color:${color}">${Math.round(r * 100)}%</span>
+    </div>`;
+  }).join('');
+}
+
+/* ==========================================================================
+   專注模式
+   ========================================================================== */
+let focusBlock = null;
+let focusTimer = null;
+
+function openFocus(block) {
+  focusBlock = block;
+  const cat = CATEGORY[block.category] || CATEGORY.recovery;
+  $('focusCat').textContent = cat.label;
+  $('focusCat').style.color = cat.color;
+  $('focusTitle').textContent = block.title;
+  $('focusScreen').classList.add('active');
+  tickFocus();
+  clearInterval(focusTimer);
+  focusTimer = setInterval(tickFocus, 1000);
+}
+
+function closeFocus() {
+  $('focusScreen').classList.remove('active');
+  clearInterval(focusTimer);
+  focusTimer = null;
+  focusBlock = null;
+}
+
+function tickFocus() {
+  if (!focusBlock) return;
+  const remain = remainingSeconds(focusBlock);
+  const total = Math.max(1, focusBlock.durationMinutes * 60);
+  const progress = 1 - remain / total;
+
+  $('focusClock').textContent = clockStr(remain);
+  const C = 2 * Math.PI * 113;
+  const arc = $('focusArc');
+  arc.setAttribute('stroke-dasharray', C.toFixed(1));
+  arc.setAttribute('stroke-dashoffset', (C * (1 - Math.max(0, progress))).toFixed(1));
+
+  if (remain <= 0) {
+    clearInterval(focusTimer);
+    focusTimer = null;
+    showToast('時間到，完成打卡');
+  }
+}
+
+/* ==========================================================================
+   抽屜（課表 / 目標 / 軍規）
+   ========================================================================== */
+let planStart = 360;      // 06:00
+let planDuration = 60;
+
+function openSheet(id) {
+  $(id + 'Overlay').classList.add('active');
+  $(id + 'Sheet').classList.add('active');
+}
+function closeSheet(id) {
+  $(id + 'Overlay').classList.remove('active');
+  $(id + 'Sheet').classList.remove('active');
+}
+
+function renderPlanEditor() {
+  $('planStart').value = timeStr(planStart);
+  $('planDuration').value = planDuration;
+
+  // 目標下拉
+  const sel = $('planGoal');
+  sel.innerHTML = '<option value="">無</option>' +
+    state.goals.map(g => `<option value="${g.id}">${escapeHtml(g.title)}</option>`).join('');
+
+  // 課表列表
+  const list = $('planList');
+  list.innerHTML = '';
+  blocksSorted().forEach(b => {
+    const row = document.createElement('div');
+    row.className = 'list-row';
+    row.innerHTML = `<time>${timeStr(b.startMinutes)}</time><span>${escapeHtml(b.title)}</span>`;
+    const del = document.createElement('button');
+    del.className = 'list-del';
+    del.type = 'button';
+    del.textContent = '🗑';
+    del.onclick = () => {
+      state.blocks = state.blocks.filter(x => x.id !== b.id);
+      saveState();
+      renderPlanEditor();
+      renderAll();
+    };
+    row.appendChild(del);
+    list.appendChild(row);
+  });
+  $('planCount').textContent = '現有課表（' + state.blocks.length + ' 項）';
+}
+
+/* ==========================================================================
+   事件綁定
+   ========================================================================== */
+function bindEvents() {
+  // 底部導航
+  document.querySelectorAll('.tabbar button').forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll('.tabbar button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      $(btn.dataset.screen).classList.add('active');
+      $('topTitle').textContent = ({
+        screenToday: '作戰室', screenGoals: '作戰目標',
+        screenRules: '軍規', screenReport: '戰報'
+      })[btn.dataset.screen] || '作戰室';
+      window.scrollTo(0, 0);
+    };
+  });
+
+  // 目標頁：新增按鈕
+  $('screenGoals').insertAdjacentHTML('afterbegin',
+    '<div style="display:flex;justify-content:flex-end;margin-bottom:8px">' +
+    '<button class="icon-btn" id="btnAddGoal" type="button" aria-label="新增目標" style="color:var(--accent)">＋</button></div>');
+
+  // 課表編輯
+  $('btnPlan').onclick = () => { renderPlanEditor(); openSheet('plan'); };
+  $('planClose').onclick = () => closeSheet('plan');
+  $('planOverlay').onclick = () => closeSheet('plan');
+
+  // 目標
+  $('btnAddGoal').onclick = () => {
+    const d = new Date();
+    d.setMonth(d.getMonth() + 3);
+    $('goalDeadlineInput').value = dayKey(d);
+    $('goalTitleInput').value = '';
+    $('goalWhyInput').value = '';
+    openSheet('goal');
+  };
+  $('goalClose').onclick = () => closeSheet('goal');
+  $('goalOverlay').onclick = () => closeSheet('goal');
+  $('goalSave').onclick = () => {
+    const t = $('goalTitleInput').value.trim();
+    if (!t) { showToast('請先填寫目標'); return; }
+    state.goals.push({
+      id: uid(),
+      title: t,
+      why: $('goalWhyInput').value.trim(),
+      deadline: $('goalDeadlineInput').value || dayKey(new Date())
+    });
+    saveState();
+    closeSheet('goal');
+    renderAll();
+    showToast('目標已新增');
+  };
+
+  // 軍規新增（由 renderRules 動態產生按鈕，這裡處理抽屜開關）
+  $('ruleClose').onclick = () => closeSheet('rule');
+  $('ruleOverlay').onclick = () => closeSheet('rule');
+
+  // 課表 stepper
+  document.querySelectorAll('.stepper-btn').forEach(btn => {
+    btn.onclick = () => {
+      const [field, delta] = btn.dataset.step.split(',');
+      const d = parseInt(delta, 10);
+      if (field === 'start') {
+        planStart = Math.max(0, Math.min(23 * 60 + 45, planStart + d));
+        $('planStart').value = timeStr(planStart);
+      } else {
+        planDuration = Math.max(15, Math.min(240, planDuration + d));
+        $('planDuration').value = planDuration;
+      }
+    };
+  });
+
+  $('planAdd').onclick = () => {
+    const t = $('planTitle').value.trim();
+    if (!t) { showToast('請先填寫任務名稱'); return; }
+    state.blocks.push({
+      id: uid(),
+      title: t,
+      note: '',
+      startMinutes: planStart,
+      durationMinutes: planDuration,
+      category: $('planCat').value,
+      goalID: $('planGoal').value || null,
+      completedDays: []
+    });
+    $('planTitle').value = '';
+    saveState();
+    renderPlanEditor();
+    renderAll();
+    showToast('已加入課表');
+  };
+
+  // 復盤
+  const rv = $('reviewInput');
+  rv.addEventListener('input', () => setReview(rv.value));
+  rv.addEventListener('blur', () => { rv.value = reviewText(); });
+
+  // 專注模式
+  $('focusClose').onclick = () => { if (confirm('放棄本次作戰？\n逃兵的藉口永遠比方法多。')) closeFocus(); };
+  $('focusQuit').onclick = () => { if (confirm('放棄本次作戰？\n逃兵的藉口永遠比方法多。')) closeFocus(); };
+  $('focusDone').onclick = () => {
+    if (focusBlock) markDone(focusBlock);
+    closeFocus();
+    renderAll();
+    showToast('打卡完成 💪');
+  };
+
+  // 鍵盤
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      if ($('focusScreen').classList.contains('active')) { closeFocus(); return; }
+      ['plan', 'goal', 'rule'].forEach(id => {
+        if ($(id + 'Sheet').classList.contains('active')) closeSheet(id);
+      });
+    }
+  });
+}
+
+/* ==========================================================================
+   與 FENJIN 母體 App 的同步橋接
+   母體透過 postMessage 傳送狀態，本 App 回傳變更後的狀態。
+   ========================================================================== */
+function notifyParent() {
+  // 標記本機已修改
+  try { localStorage.setItem(SYNC_KEY, String(Date.now())); } catch (e) {}
+
+  if (!window.parent || window.parent === window) return;
+  try {
+    window.parent.postMessage({
+      type: 'fenjin:war-room:state',
+      payload: getSyncPayload()
+    }, '*');
+  } catch (e) {}
+}
+
+function getSyncPayload() {
+  return {
+    blocks: state.blocks,
+    goals: state.goals,
+    rules: state.rules,
+    ruleLog: state.ruleLog,
+    reviews: state.reviews,
+    strictMode: state.strictMode
+  };
+}
+
+function applySyncPayload(payload) {
+  if (!payload || typeof payload !== 'object') return false;
+  let changed = false;
+  ['blocks', 'goals', 'rules'].forEach(k => {
+    if (Array.isArray(payload[k]) && payload[k].length) {
+      if (JSON.stringify(payload[k]) !== JSON.stringify(state[k])) {
+        state[k] = payload[k];
+        changed = true;
+      }
+    }
+  });
+  if (payload.ruleLog && typeof payload.ruleLog === 'object') {
+    if (JSON.stringify(payload.ruleLog) !== JSON.stringify(state.ruleLog)) {
+      state.ruleLog = payload.ruleLog;
+      changed = true;
+    }
+  }
+  if (payload.reviews && typeof payload.reviews === 'object') {
+    if (JSON.stringify(payload.reviews) !== JSON.stringify(state.reviews)) {
+      state.reviews = payload.reviews;
+      changed = true;
+    }
+  }
+  if (typeof payload.strictMode === 'boolean' && payload.strictMode !== state.strictMode) {
+    state.strictMode = payload.strictMode;
+    changed = true;
+  }
+  if (changed) {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    renderAll();
+  }
+  return changed;
+}
+
+window.addEventListener('message', e => {
+  const msg = e.data;
+  if (!msg || typeof msg !== 'object') return;
+
+  if (msg.type === 'fenjin:war-room:request-state') {
+    try {
+      window.parent.postMessage({
+        type: 'fenjin:war-room:state',
+        payload: getSyncPayload()
+      }, '*');
+    } catch (err) {}
+    setSyncDot(true);
+    return;
+  }
+
+  if (msg.type === 'fenjin:war-room:set-state') {
+    if (applySyncPayload(msg.payload)) {
+      setSyncDot(true);
+      showToast('已從雲端同步');
+    }
+  }
+});
+
+/* 同步指示燈 */
+function setSyncDot(on) {
+  const dot = $('syncDot');
+  if (!dot) return;
+  dot.classList.toggle('on', !!on);
+  if (on) setTimeout(() => dot.classList.remove('on'), 2200);
+}
+
+/* 啟動時主動請求雲端狀態 */
+function requestCloudState() {
+  if (!window.parent || window.parent === window) return;
+  try {
+    window.parent.postMessage({ type: 'fenjin:war-room:ready' }, '*');
+  } catch (e) {}
+}
+
+/* ==========================================================================
+   Toast
+   ========================================================================== */
+let toastTimer = null;
+function showToast(msg) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 1900);
+}
+
+/* ==========================================================================
+   啟動
+   ========================================================================== */
+loadState();
+bindEvents();
+renderAll();
+requestCloudState();
+
+/* 嵌入在 FENJIN 母體 App 之內時，隱藏自己的標題列（母體已有返回鍵與標題） */
+function detectEmbedded() {
+  try {
+    if (window.parent && window.parent !== window) {
+      document.body.classList.add('embedded');
+    }
+  } catch (e) {}
+}
+detectEmbedded();
+
+// 每秒更新「現在任務」的倒數
+setInterval(() => {
+  if (!$('focusScreen').classList.contains('active')) renderNowCard();
+}, 1000);
+
+// 跨日檢查：日期變化時重繪
+let lastDay = dayKey();
+setInterval(() => {
+  const now = dayKey();
+  if (now !== lastDay) {
+    lastDay = now;
+    renderAll();
+  }
+}, 30000);
+</script>
+</body>
+</html>

@@ -1,17 +1,23 @@
 # 奮進 FENJIN
 
-> 刺青 · 素描 · 運動 —— 獨立 Web App 工具箱
+> 刺青 · 素描 · 運動 · 作戰室 —— 獨立 Web App 工具箱
 
 以 [`30ta2/ap/apple.html`](https://30ta2.github.io/ap/apple.html) 的源代碼為基礎重製的
 行動端網頁 App，保留原本的框架邏輯與資料模型，重新設計視覺層。
 
 ## 特色
 
-- **獨立 Web App 架構**：刺青 / 素描 / 運動 各自是**獨立的 Web App**，
+- **獨立 Web App 架構**：刺青 / 素描 / 運動 / 作戰室 各自是**獨立的 Web App**，
   有自己的分類、自己的工具、自己的儲存鍵，**不與底部導航連動**。
   從左上角「奮進」點擊 → 底部抽屜 → 選擇要進入的 App。
 - **奮進 App 抽屜**：點擊標題「奮進」開啟底部抽屜，內含所有 Web App 清單，
   之後新增 App 只需在 `DEFAULT_APP_LIST` 加一筆。
+- **兩種 App 類型**：
+  - `type: 'builtin'` —— 內建 App（刺青/素描/運動），由母體渲染內容。
+  - `type: 'page'` —— 頁面型 App（作戰室），自帶完整介面，以 iframe 嵌入。
+- **作戰室 App**（`apps/war-room/`）：由 SwiftUI 版本轉換的 Web App，
+  含每日作戰、專注模式計時、軍規、目標、戰報四大模組，
+  資料同樣納入整體雲端同步。
 - **各 App 資料獨立**：每個 App 擁有獨立的分類、項目與工具清單（localStorage 分鍵儲存）。
 - **應用工具區**：每個 App 內可自行新增工具，工具以全螢幕 Bottom Sheet + iframe 開啟。
 - **搜尋圖示**：搜尋欄預設收起，點擊搜尋圖示才展開（圖示位於登入鈕旁）。
@@ -34,7 +40,7 @@
 │              內容區                    │
 │                                       │
 ├──────────────────────────────────────┤
-│           ⚡能量   📝紀錄              │  ← 底部導航（不含刺青/素描/運動）
+│           ⚡能量   📝紀錄              │  ← 底部導航（不含刺青/素描/運動/作戰室）
 └──────────────────────────────────────┘
 
 進入獨立 App 後（底部導航自動隱藏）：
@@ -45,6 +51,15 @@
 ├──────────────────────────────────────┤
 │              該 App 的內容             │
 │ 應用工具 (N)                          │  ← 該 App 自己的工具
+└──────────────────────────────────────┘
+
+頁面型 App（作戰室）以 iframe 嵌入，保留自己的完整介面：
+┌──────────────────────────────────────┐
+│ ‹  作戰室                        🔍   │  ← 母體的返回鍵與標題
+├──────────────────────────────────────┤
+│  ┌────────────────────────────────┐  │
+│  │  作戰室 iframe（自帶底部導航）   │  │
+│  └────────────────────────────────┘  │
 └──────────────────────────────────────┘
 ```
 
@@ -62,6 +77,24 @@ renderAppView / renderEnergyCategories / renderAppsList
 - 登入後：`syncPull()` 拉雲端資料合併回本地 → 每次 `saveAllData()` 觸發 1.2 秒防抖 `syncPush()`。
 - 合併策略：同分類以雲端為基準、補齊本地獨有分類與項目，本地資料不會被莫名清空。
 
+### 頁面型 App 的同步橋接
+
+頁面型 App（作戰室）以 iframe 嵌入，透過 `postMessage` 與母體溝通：
+
+```
+iframe (作戰室)                      母體 (FENJIN)
+  ├─ 狀態變更 → postMessage ───────→  mergePageAppState()
+  │                                   → 寫回 localStorage
+  │                                   → 觸發 syncPush()
+  ├─ ready / request-state ←───────  送出雲端狀態
+  │                                   → mergePageAppState()
+  └─ set-state ←──────────────────  套用雲端狀態並重繪
+```
+
+- 打卡紀錄（`completedDays`）、軍規完成紀錄（`ruleLog`）、復盤（`reviews`）
+  合併時**取聯集**，避免同步後紀錄被清空。
+- 合併函式：`mergePageAppState()`。
+
 ## 儲存鍵對照
 
 | 鍵 | 內容 |
@@ -75,12 +108,13 @@ renderAppView / renderEnergyCategories / renderAppsList
 | `fenjin_sport_tools` | 運動 App 的工具清單 |
 | `integrateTool_energyCategories` | 能量分類 |
 | `fenjin_appsList` | 奮進 App 清單（抽屜內容） |
+| `fenjin_war_room_v1` | 作戰室的時間塊、目標、軍規、復盤 |
 
 ## 技術
 
 | 項目 | 說明 |
 | --- | --- |
-| 前端 | 原生 HTML / CSS / JS（單一 `index.html` + `assets/`） |
+| 前端 | 原生 HTML / CSS / JS（單一 `index.html` + `assets/` + `apps/`） |
 | 儲存 | localStorage（主） + Supabase Postgres（選配同步） |
 | 後端 | Supabase Auth（email/password）+ REST + RLS |
 | 部署 | GitHub Pages |
@@ -98,9 +132,33 @@ nb/
 │   ├── icon-512.png
 │   ├── icon-192.png
 │   └── apple-touch-icon.png
+├── apps/
+│   └── war-room/
+│       └── index.html      # 作戰室（頁面型獨立 Web App，繁體中文）
 └── sql/
     └── 001_fenjin_app_data.sql   # 雲端同步資料表 + RLS
 ```
+
+## 新增一個頁面型 Web App
+
+1. 在 `apps/<你的app>/index.html` 建立自帶完整介面的頁面。
+2. 於 `DEFAULT_APP_LIST` 加一筆：
+
+```js
+{
+  id: 'app_myapp',
+  type: 'page',
+  name: '我的 App',
+  desc: '一句話說明',
+  icon: '🎯',
+  color: '#6d7cf5',
+  path: 'apps/myapp/index.html',   // 相對於 index.html 的路徑
+  storageKey: 'fenjin_myapp_v1'    // 該 App 的 localStorage 鍵
+}
+```
+
+3. 完成。母體會自動：嵌入 iframe、提供返回鍵、把該鍵的資料納入雲端同步。
+
 
 ## 本機預覽
 

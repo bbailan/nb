@@ -1083,6 +1083,34 @@ body.app-open .bottom-nav {
 
 .app-list-section-title:first-child { margin-top: 0; }
 
+/* ========== 頁面型獨立 Web App（iframe 嵌入）============
+   作戰室等自帶完整介面的 App，嵌入在 app-view 層級內，
+   保留自己的標題列、底部導航與全螢幕互動。
+   ==================================================== */
+.page-app {
+  background: #0b0d0b;
+}
+
+.page-app-header {
+  background: #0b0d0b;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.page-app-frame {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+}
+
+.page-app-frame iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+}
+
 /* iOS 優化 */
 @supports (-webkit-touch-callout: none) {
   body {
@@ -1165,6 +1193,20 @@ body.app-open .bottom-nav {
   <div class="app-view-content" id="appViewContent"></div>
   <!-- 該 App 內的應用工具清單 -->
   <div class="app-view-tools" id="appViewTools"></div>
+</div>
+
+<!-- ========== 頁面型獨立 Web App（如：作戰室）==========
+     以 iframe 嵌入 app-view 層級，保有自己的底部導航與全屏互動。
+     ============================================== -->
+<div class="app-view page-app" id="pageAppView">
+  <div class="app-view-header page-app-header">
+    <button type="button" class="app-back" onclick="closePageApp()" aria-label="返回">‹</button>
+    <div class="app-view-title" id="pageAppTitle">作戰室</div>
+    <div class="app-view-actions">
+      <button type="button" class="icon-btn" onclick="toggleSearch()" aria-label="搜尋">🔍</button>
+    </div>
+  </div>
+  <div class="page-app-frame" id="pageAppFrame"></div>
 </div>
 
 <!-- 底部抽屜（紅色區域）- 全螢幕極限 -->
@@ -1374,6 +1416,16 @@ const DEFAULT_APP_LIST = [
     desc: '訓練紀錄與數據追蹤',
     icon: '🏋️',
     color: '#69F0AE'
+  },
+  {
+    id: 'app_warroom',
+    type: 'page',
+    name: '作戰室',
+    desc: '每日作戰、軍規、目標與戰報',
+    icon: '🔥',
+    color: '#B3FF40',
+    path: 'apps/war-room/index.html',
+    storageKey: 'fenjin_war_room_v1'
   }
 ];
 
@@ -1581,6 +1633,70 @@ function closeAppView() {
 
 function isAnySheetOpen() {
   return document.querySelectorAll('.bottom-sheet.active').length > 0;
+}
+
+/* ============ 頁面型獨立 Web App（iframe）============
+   作戰室這類自帶完整介面的 App，以 iframe 嵌入，
+   透過 postMessage 與母體做資料同步。
+   ==================================================== */
+let currentPageApp = null;
+let pageAppFrameLoaded = false;
+
+function openPageApp(app) {
+  if (!app || !app.path) return;
+
+  currentPageApp = app.id;
+  pageAppFrameLoaded = false;
+
+  const titleEl = document.getElementById('pageAppTitle');
+  if (titleEl) titleEl.textContent = app.name || 'App';
+
+  const frame = document.getElementById('pageAppFrame');
+  if (frame) {
+    frame.innerHTML = `<iframe src="${escapeHtml(app.path)}" title="${escapeHtml(app.name || 'App')}" data-storage-key="${escapeHtml(app.storageKey || '')}"></iframe>`;
+  }
+
+  const view = document.getElementById('pageAppView');
+  if (view) view.classList.add('active');
+  document.body.classList.add('app-open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closePageApp() {
+  const view = document.getElementById('pageAppView');
+  if (view) view.classList.remove('active');
+
+  // 卸載 iframe，釋放記憶體
+  const frame = document.getElementById('pageAppFrame');
+  if (frame) frame.innerHTML = '';
+
+  document.body.classList.remove('app-open');
+  currentPageApp = null;
+  pageAppFrameLoaded = false;
+  if (!isAnySheetOpen()) document.body.style.overflow = 'auto';
+}
+
+/* 母體 → App：把雲端狀態送進 iframe */
+function pushStateToPageApp(payload) {
+  const frameEl = document.querySelector('#pageAppFrame iframe');
+  if (!frameEl || !frameEl.contentWindow) return;
+  try {
+    frameEl.contentWindow.postMessage({
+      type: 'fenjin:war-room:set-state',
+      payload: payload
+    }, '*');
+  } catch (e) {}
+}
+
+/* 讀取 iframe 的本地狀態（App → 母體）*/
+function readPageAppState() {
+  const frameEl = document.querySelector('#pageAppFrame iframe');
+  if (!frameEl) return null;
+  try {
+    return JSON.parse(localStorage.getItem(frameEl.dataset.storageKey || 'fenjin_war_room_v1') || 'null');
+  } catch (e) {
+    return null;
+  }
 }
 
 /* 渲染獨立 App 的完整內容 */
@@ -1845,6 +1961,8 @@ function renderAppsList() {
       setTimeout(() => {
         if (app.type === 'builtin' && MODES[app.mode]) {
           openApp(app.mode);
+        } else if (app.type === 'page' && app.path) {
+          openPageApp(app);
         } else {
           openBottomSheet(app.name, `<iframe src="${app.url || ''}"></iframe>`);
         }
@@ -2257,8 +2375,23 @@ function collectState() {
       sport: modeTools.sport
     },
     apps: appList,
-    energy: energyCategories
+    energy: energyCategories,
+    // 頁面型 App（如作戰室）的資料，一併納入雲端同步
+    pageApps: collectPageAppStates()
   };
+}
+
+/* 收集所有頁面型 App 的本地狀態 */
+function collectPageAppStates() {
+  const out = {};
+  appList.forEach(app => {
+    if (app.type !== 'page' || !app.storageKey) return;
+    try {
+      const raw = localStorage.getItem(app.storageKey);
+      if (raw) out[app.id] = JSON.parse(raw);
+    } catch (e) {}
+  });
+  return out;
 }
 
 /* 將雲端狀態套用回本地（以雲端為準，但保留本地獨有的分類） */
@@ -2352,12 +2485,85 @@ function mergeState(remote) {
     changed = true;
   }
 
+  /* 頁面型 App（作戰室）狀態合併 */
+  if (remote.pageApps && typeof remote.pageApps === 'object') {
+    Object.keys(remote.pageApps).forEach(appId => {
+      const app = appList.find(a => a.id === appId);
+      if (!app || app.type !== 'page' || !app.storageKey) return;
+
+      const remoteData = remote.pageApps[appId];
+      if (!remoteData || typeof remoteData !== 'object') return;
+
+      const raw = localStorage.getItem(app.storageKey);
+      const localData = raw ? JSON.parse(raw) : null;
+
+      // 以「資料量較多者」為準，避免雲端舊資料蓋掉本地新打卡
+      const merged = mergePageAppState(localData, remoteData);
+      if (JSON.stringify(merged) !== JSON.stringify(localData)) {
+        localStorage.setItem(app.storageKey, JSON.stringify(merged));
+        changed = true;
+        // 若該 App 正在開啟，同步更新畫面
+        if (currentPageApp === appId) pushStateToPageApp(merged);
+      }
+    });
+  }
+
   if (changed) {
     renderAppsList();
     renderEnergyCategories();
     if (currentApp) renderAppView(currentApp);
   }
   return changed;
+}
+
+/* 合併頁面型 App 的狀態：陣列以 id 去重合併，其餘以雲端為準 */
+function mergePageAppState(localData, remoteData) {
+  if (!localData) return remoteData;
+  if (!remoteData) return localData;
+
+  const merged = Object.assign({}, remoteData);
+
+  ['blocks', 'goals', 'rules'].forEach(k => {
+    if (!Array.isArray(remoteData[k])) return;
+    const localArr = Array.isArray(localData[k]) ? localData[k] : [];
+    const byId = {};
+    remoteData[k].forEach(item => { if (item && item.id) byId[item.id] = item; });
+    localArr.forEach(item => {
+      if (item && item.id && !byId[item.id]) {
+        byId[item.id] = item;
+        remoteData[k].push(item);
+      }
+    });
+  });
+
+  // 完成紀錄（completedDays）取聯集，避免同步後打卡被清掉
+  if (Array.isArray(remoteData.blocks) && Array.isArray(localData.blocks)) {
+    const localById = {};
+    localData.blocks.forEach(b => { if (b && b.id) localById[b.id] = b; });
+    remoteData.blocks.forEach(rb => {
+      const lb = localById[rb.id];
+      if (!lb || !Array.isArray(rb.completedDays)) return;
+      const set = new Set(rb.completedDays);
+      (lb.completedDays || []).forEach(d => set.add(d));
+      rb.completedDays = Array.from(set).sort();
+    });
+  }
+
+  // ruleLog / reviews 取聯集
+  if (remoteData.ruleLog && localData.ruleLog) {
+    Object.keys(localData.ruleLog).forEach(day => {
+      const localArr = localData.ruleLog[day] || [];
+      const remoteArr = remoteData.ruleLog[day] || (remoteData.ruleLog[day] = []);
+      localArr.forEach(id => { if (!remoteArr.includes(id)) remoteArr.push(id); });
+    });
+  }
+  if (remoteData.reviews && localData.reviews) {
+    Object.keys(localData.reviews).forEach(day => {
+      if (!remoteData.reviews[day]) remoteData.reviews[day] = localData.reviews[day];
+    });
+  }
+
+  return merged;
 }
 
 /* 推送到雲端 */
@@ -2634,6 +2840,60 @@ function escapeHtml(s) {
     return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
   });
 }
+
+// ============ 與頁面型 App 的同步橋接 ============
+/* 作戰室等 iframe 內的 App 透過 postMessage 回報狀態變更，
+   母體收到後寫回 localStorage 並觸發雲端同步。 */
+window.addEventListener('message', function (e) {
+  const msg = e.data;
+  if (!msg || typeof msg !== 'object') return;
+
+  // App 準備好 → 送回雲端狀態
+  if (msg.type === 'fenjin:war-room:ready') {
+    const app = appList.find(a => a.id === currentPageApp);
+    if (app && app.storageKey) {
+      try {
+        const raw = localStorage.getItem(app.storageKey);
+        if (raw) pushStateToPageApp(JSON.parse(raw));
+      } catch (err) {}
+    }
+    return;
+  }
+
+  // App 請求取狀態
+  if (msg.type === 'fenjin:war-room:request-state') {
+    const app = appList.find(a => a.id === currentPageApp);
+    if (app && app.storageKey) {
+      try {
+        const raw = localStorage.getItem(app.storageKey);
+        if (raw) pushStateToPageApp(JSON.parse(raw));
+      } catch (err) {}
+    }
+    return;
+  }
+
+  // App 回報狀態變更
+  if (msg.type === 'fenjin:war-room:state') {
+    const app = appList.find(a => a.id === currentPageApp);
+    if (!app || !app.storageKey || !msg.payload) return;
+
+    try {
+      const merged = mergePageAppState(
+        JSON.parse(localStorage.getItem(app.storageKey) || 'null'),
+        msg.payload
+      );
+      localStorage.setItem(app.storageKey, JSON.stringify(merged));
+    } catch (err) { return; }
+
+    // 觸發雲端同步（防抖）
+    const api = syncApi();
+    if (api && api.isSignedIn()) {
+      clearTimeout(window.__fenjinSyncTimer);
+      window.__fenjinSyncTimer = setTimeout(() => syncPush(false), 1200);
+    }
+    return;
+  }
+});
 
 // ============ 初始化應用 ============
 window.addEventListener('DOMContentLoaded', () => {
