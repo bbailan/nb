@@ -34,7 +34,17 @@ window.FENJIN_CONFIG = {
 
     // 是否允許在 App 內自行註冊新帳號
     // false = 只能登入既有帳號（由 Supabase Dashboard 建立）
-    allowSignUp: true
+    allowSignUp: true,
+
+    // 固定帳號（快速登入用）
+    // 點「快速登入」即可一鍵登入，不需輸入
+    quickAccounts: [
+      {
+        email: 'sowei@qq.com',
+        password: 'qq123123',
+        label: '主帳號'
+      }
+    ]
   },
 
   /* ---------- 品牌 ---------- */
