@@ -23,6 +23,20 @@ window.FENJIN_CONFIG = {
     anonKeyLabel: 'publishable'
   },
 
+  /* ---------- 存取控制 ---------- */
+  access: {
+    // 只允許這些 Email 註冊 / 登入（私用）
+    // 留空陣列 = 不限制（公開）
+    // 比對方式：完整 Email，不分大小寫
+    allowedEmails: [
+      'sowei@qq.com'
+    ],
+
+    // 是否允許在 App 內自行註冊新帳號
+    // false = 只能登入既有帳號（由 Supabase Dashboard 建立）
+    allowSignUp: true
+  },
+
   /* ---------- 品牌 ---------- */
   brand: {
     name: '奮進',

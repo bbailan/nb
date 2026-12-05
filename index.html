@@ -1644,7 +1644,7 @@ function collectState() {
   };
 }
 
-/* 將雲端狀態合併回本地（僅補齊本地沒有的項目，不覆蓋本地修改） */
+/* 將雲端狀態套用回本地（以雲端為準，但保留本地獨有的分類） */
 function mergeState(remote) {
   if (!remote || typeof remote !== 'object') return false;
   let changed = false;
@@ -1658,26 +1658,42 @@ function mergeState(remote) {
   if (remote.modes && typeof remote.modes === 'object') {
     MODE_ORDER.forEach(key => {
       const remoteCats = remote.modes[key];
-      if (!Array.isArray(remoteCats)) return;
+      if (!Array.isArray(remoteCats) || !remoteCats.length) return;
+
       const localCats = modeCategories[key] || [];
-      const localIds = localCats.map(c => c.id);
-      const merged = localCats.slice();
-      remoteCats.forEach(c => {
-        if (!c || !c.id) return;
-        if (localIds.indexOf(c.id) === -1) {
-          merged.push(c);
-          changed = true;
+      const localById = {};
+      localCats.forEach(c => { localById[c.id] = c; });
+
+      const merged = [];
+      // 先以雲端為基礎
+      remoteCats.forEach(rc => {
+        if (!rc || !rc.id) return;
+        const lc = localById[rc.id];
+        if (lc) {
+          // 同分類：合併項目（以 id 去重，雲端優先）
+          const items = Array.isArray(rc.items) ? rc.items.slice() : [];
+          const ids = items.map(i => i && i.id);
+          (lc.items || []).forEach(li => {
+            if (li && li.id && ids.indexOf(li.id) === -1) items.push(li);
+          });
+          merged.push(Object.assign({}, rc, { items: items }));
+          delete localById[rc.id];
         } else {
-          const local = merged.find(m => m.id === c.id);
-          // 雲端項目較多 → 以雲端為準補齊
-          if (local && Array.isArray(c.items) && Array.isArray(local.items) && c.items.length > local.items.length) {
-            local.items = c.items;
-            changed = true;
-          }
+          merged.push(rc);
+          changed = true;
         }
       });
-      modeCategories[key] = merged;
-      localStorage.setItem(MODES[key].storageKey, JSON.stringify(merged));
+      // 再補上本地獨有的分類
+      Object.keys(localById).forEach(cid => {
+        merged.push(localById[cid]);
+        changed = true;
+      });
+
+      if (JSON.stringify(merged) !== JSON.stringify(localCats)) {
+        modeCategories[key] = merged;
+        localStorage.setItem(MODES[key].storageKey, JSON.stringify(merged));
+        changed = true;
+      }
     });
     tattooCategories = modeCategories[currentMode] || [];
   }
@@ -1809,8 +1825,17 @@ function renderAuthForm(mode) {
       </div>
       <button class="auth-submit" id="authSubmit" onclick="handleAuthSubmit('${mode}')">${isSignUp ? '註冊' : '登入'}</button>
       <div id="authMsg"></div>
-      <span class="auth-toggle" onclick="renderAuthForm('${isSignUp ? 'signin' : 'signup'}')">${isSignUp ? '已有帳號？前往登入' : '沒有帳號？前往註冊'}</span>
+      ${api_canSignUp() ? `<span class="auth-toggle" onclick="renderAuthForm('${isSignUp ? 'signin' : 'signup'}')">${isSignUp ? '已有帳號？前往登入' : '沒有帳號？前往註冊'}</span>` : ''}
+      <div class="sync-status" style="justify-content:center;">
+        <span class="sync-dot off"></span>
+        <span>資料存於本機，登入後可跨裝置同步</span>
+      </div>
     </div>`;
+}
+
+function api_canSignUp() {
+  const api = syncApi();
+  return !!(api && api.canSignUp && api.canSignUp());
 }
 
 function closeLoginSheet() {

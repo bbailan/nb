@@ -17,6 +17,26 @@
   var CFG = global.FENJIN_CONFIG || {};
   var sbCfg = CFG.supabase || {};
   var syncCfg = CFG.sync || {};
+  var accessCfg = CFG.access || {};
+
+  function normalizeEmail(e) {
+    return String(e || '').trim().toLowerCase();
+  }
+
+  /* 是否允許此 Email 使用（私用白名單） */
+  function isEmailAllowed(email) {
+    var list = accessCfg.allowedEmails;
+    if (!list || !list.length) return true;      // 未設定 = 不限制
+    var e = normalizeEmail(email);
+    for (var i = 0; i < list.length; i++) {
+      if (normalizeEmail(list[i]) === e) return true;
+    }
+    return false;
+  }
+
+  function canSignUp() {
+    return accessCfg.allowSignUp !== false;
+  }
 
   var SUPABASE_URL = sbCfg.url || '';
   var SUPABASE_KEY = sbCfg.publishableKey || '';
@@ -123,6 +143,10 @@
     var c = initClient();
     if (!c) return Promise.resolve({ ok: false, error: 'Supabase 未設定' });
 
+    if (!isEmailAllowed(email)) {
+      return Promise.resolve({ ok: false, error: '此帳號未獲授權使用' });
+    }
+
     return fetch(c.url + '/auth/v1/token?grant_type=password', {
       method: 'POST',
       headers: {
@@ -153,6 +177,13 @@
   function signUp(email, password) {
     var c = initClient();
     if (!c) return Promise.resolve({ ok: false, error: 'Supabase 未設定' });
+
+    if (!canSignUp()) {
+      return Promise.resolve({ ok: false, error: '目前未開放註冊' });
+    }
+    if (!isEmailAllowed(email)) {
+      return Promise.resolve({ ok: false, error: '此 Email 未獲授權註冊' });
+    }
 
     return fetch(c.url + '/auth/v1/signup', {
       method: 'POST',
@@ -214,7 +245,9 @@
     var uid = userId || (currentUser() || {}).id;
     if (!uid) return Promise.resolve({ ok: false, error: 'no-user' });
 
-    return req(TABLE, {
+    // 以 (user_id, key) 為衝突目標做 upsert：
+    // 必須在 URL 指定 on_conflict，否則 PostgREST 會回 409。
+    return req(TABLE + '?on_conflict=user_id,key', {
       method: 'POST',
       headers: { 'Prefer': 'resolution=merge-duplicates,return=representation' },
       body: {
@@ -233,6 +266,8 @@
   /* ---------- 對外 API ---------- */
   global.FenjinSync = {
     isConfigured: function () { return !!(SUPABASE_URL && SUPABASE_KEY); },
+    isEmailAllowed: isEmailAllowed,
+    canSignUp: canSignUp,
     isSignedIn: isSignedIn,
     currentUser: currentUser,
     signIn: signIn,
