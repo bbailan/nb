@@ -1,0 +1,12 @@
+# 環境變數（含 secrets，切勿提交）
+.env
+.env.*
+!.env.example
+
+# Supabase CLI 暫存
+supabase/.temp/
+
+# 依賴 / 建置
+node_modules/
+.DS_Store
+*.log

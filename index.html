@@ -1,0 +1,1910 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="奮進 FENJIN">
+<meta name="theme-color" content="#0b1020">
+<link rel="icon" type="image/png" href="assets/icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<script src="assets/config.js"></script>
+<script src="assets/sync.js" defer></script>
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<title>奮進 FENJIN</title>
+<style>
+/* CSS 設計系統 */
+:root {
+  /* 深藍紫夜空漸層（fenjin 品牌色） */
+  --color-bg-primary: #070b18;
+  --color-bg-secondary: #0d1426;
+  --color-bg-tertiary: #151d35;
+  --color-bg-card: #1b2547;
+  --color-bg-elevated: #232f57;
+  --color-border: rgba(255, 255, 255, 0.09);
+  --color-border-light: rgba(255, 255, 255, 0.16);
+  --color-text-primary: #ffffff;
+  --color-text-secondary: #c3cce4;
+  --color-text-tertiary: #7d89ad;
+
+  /* 品牌漸層：深藍 -> 靛紫 -> 青藍 */
+  --brand-navy: #1e2a6b;
+  --brand-indigo: #4c5bd4;
+  --brand-violet: #8b5cf6;
+  --brand-cyan: #22d3ee;
+  --accent: #6d7cf5;
+  --brand-2: #9b6cf0;
+  --brand-grad: linear-gradient(135deg, #4c5bd4 0%, #8b5cf6 55%, #22d3ee 100%);
+  --brand-grad-soft: linear-gradient(135deg, rgba(76, 91, 212, 0.22) 0%, rgba(139, 92, 246, 0.18) 55%, rgba(34, 211, 238, 0.16) 100%);
+  --glass: rgba(255, 255, 255, 0.045);
+  --shadow-card: 0 2px 10px rgba(3, 6, 20, 0.5);
+  --shadow-lift: 0 6px 22px rgba(3, 6, 20, 0.55);
+  
+  --spacing-xs: 4px;
+  --spacing-sm: 6px;
+  --spacing-md: 10px;
+  --spacing-lg: 12px;
+  --spacing-xl: 16px;
+  --spacing-2xl: 20px;
+  
+  --font-size-xs: 11px;
+  --font-size-sm: 13px;
+  --font-size-base: 15px;
+  --font-size-md: 17px;
+  --font-size-lg: 19px;
+  
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-xl: 22px;
+  --radius-pill: 999px;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+  background:
+    radial-gradient(120% 62% at 82% -8%, rgba(139, 92, 246, 0.30) 0%, rgba(139, 92, 246, 0) 58%),
+    radial-gradient(96% 48% at 12% 4%, rgba(34, 211, 238, 0.18) 0%, rgba(34, 211, 238, 0) 55%),
+    radial-gradient(130% 70% at 50% 108%, rgba(76, 91, 212, 0.26) 0%, rgba(76, 91, 212, 0) 62%),
+    linear-gradient(180deg, #0a0f22 0%, var(--color-bg-primary) 42%, #050813 100%);
+  background-attachment: fixed;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-base);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ========== 頁面容器 ========== */
+.page-wrapper {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* ========== 頭部 ========== */
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--spacing-md);
+  padding: var(--spacing-lg) var(--spacing-xl);
+  background: rgba(13, 20, 38, 0.72);
+  backdrop-filter: saturate(160%) blur(14px);
+  -webkit-backdrop-filter: saturate(160%) blur(14px);
+  border-bottom: 1px solid var(--color-border);
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  flex-shrink: 0;
+}
+
+/* 品牌區塊 */
+.brand {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  min-width: 0;
+}
+
+.brand-mark {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: var(--brand-grad);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 17px;
+  font-weight: 800;
+  color: #fff;
+  flex-shrink: 0;
+  box-shadow: 0 3px 12px rgba(109, 124, 245, 0.42);
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+  min-width: 0;
+}
+
+.brand-title {
+  color: var(--color-text-primary);
+  font-size: var(--font-size-md);
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.brand-sub {
+  color: var(--color-text-tertiary);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+/* ========== 登入按鈕 ========== */
+.login-btn {
+  appearance: none;
+  border: 1px solid var(--color-border-light);
+  background: var(--glass);
+  color: var(--color-text-secondary);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 6px 13px;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.login-btn:hover {
+  color: var(--color-text-primary);
+  border-color: rgba(109, 124, 245, 0.5);
+}
+
+.login-btn.signed-in {
+  background: var(--brand-grad-soft);
+  border-color: rgba(109, 124, 245, 0.4);
+  color: var(--color-text-primary);
+}
+
+/* ========== 登入表單 ========== */
+.auth-form {
+  max-width: 380px;
+  margin: 0 auto;
+  padding: var(--spacing-lg) 0;
+}
+
+.auth-field {
+  margin-bottom: var(--spacing-lg);
+}
+
+.auth-label {
+  display: block;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin-bottom: var(--spacing-sm);
+}
+
+.auth-input {
+  width: 100%;
+  background: var(--glass);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 11px var(--spacing-lg);
+  color: var(--color-text-primary);
+  font-family: inherit;
+  font-size: var(--font-size-base);
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.auth-input:focus {
+  border-color: rgba(109, 124, 245, 0.6);
+  box-shadow: 0 0 0 3px rgba(109, 124, 245, 0.16);
+}
+
+.auth-submit {
+  width: 100%;
+  padding: 12px;
+  background: var(--brand-grad);
+  border: none;
+  border-radius: var(--radius-md);
+  color: #fff;
+  font-family: inherit;
+  font-size: var(--font-size-base);
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(109, 124, 245, 0.4);
+  transition: filter 0.2s ease, transform 0.2s ease;
+}
+
+.auth-submit:active { transform: scale(0.98); }
+.auth-submit:disabled { opacity: 0.55; cursor: default; }
+
+.auth-toggle {
+  display: block;
+  text-align: center;
+  margin-top: var(--spacing-lg);
+  color: var(--color-text-tertiary);
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+}
+
+.auth-toggle:hover { color: var(--accent); }
+
+.auth-msg {
+  margin-top: var(--spacing-md);
+  padding: var(--spacing-md);
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-sm);
+  text-align: center;
+}
+
+.auth-msg.err {
+  background: rgba(255, 107, 107, 0.12);
+  border: 1px solid rgba(255, 107, 107, 0.32);
+  color: #ff9d9d;
+}
+
+.auth-msg.ok {
+  background: rgba(105, 240, 174, 0.12);
+  border: 1px solid rgba(105, 240, 174, 0.32);
+  color: #8ef0c0;
+}
+
+.auth-user {
+  text-align: center;
+  padding: var(--spacing-2xl) 0;
+}
+
+.auth-user-email {
+  color: var(--color-text-primary);
+  font-size: var(--font-size-md);
+  font-weight: 700;
+  margin-bottom: var(--spacing-xs);
+  word-break: break-all;
+}
+
+.auth-user-sub {
+  color: var(--color-text-tertiary);
+  font-size: var(--font-size-sm);
+  margin-bottom: var(--spacing-2xl);
+}
+
+.auth-actions { display: flex; flex-direction: column; gap: var(--spacing-md); }
+
+.auth-secondary {
+  width: 100%;
+  padding: 11px;
+  background: var(--glass);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  color: var(--color-text-secondary);
+  font-family: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.auth-secondary:hover {
+  color: var(--color-text-primary);
+  border-color: var(--color-border-light);
+}
+
+.sync-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--color-text-tertiary);
+  font-size: var(--font-size-xs);
+  margin-top: var(--spacing-lg);
+}
+
+.sync-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--color-text-tertiary);
+}
+
+.sync-dot.on { background: #69F0AE; box-shadow: 0 0 8px rgba(105, 240, 174, 0.7); }
+.sync-dot.off { background: #ff6b6b; }
+.sync-dot.busy { background: #FFD54F; }
+
+/* ========== 右上角切換器（刺青 / 素描 / 運動）========== */
+.mode-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid var(--color-border-light);
+  flex-shrink: 0;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+.mode-btn {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--color-text-tertiary);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.mode-btn:hover {
+  color: var(--color-text-secondary);
+}
+
+.mode-btn.active {
+  background: var(--brand-grad);
+  color: #fff;
+  box-shadow: 0 2px 9px rgba(109, 124, 245, 0.45);
+}
+
+.mode-btn:focus-visible {
+  outline: 2px solid var(--brand-cyan);
+  outline-offset: 2px;
+}
+
+.header-left {
+  color: var(--color-text-primary);
+  font-size: var(--font-size-md);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.header-center {
+  color: var(--color-text-primary);
+  font-size: var(--font-size-lg);
+  font-weight: 600;
+}
+
+.header-right {
+  color: var(--color-text-primary);
+  font-size: var(--font-size-xl);
+  cursor: pointer;
+}
+
+/* ========== 搜索欄 ========== */
+.search-container {
+  padding: var(--spacing-lg) var(--spacing-xl);
+  background: transparent;
+  flex-shrink: 0;
+}
+
+.search-box {
+  display: flex;
+  align-items: center;
+  background: var(--glass);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  padding: var(--spacing-md) var(--spacing-lg);
+  gap: var(--spacing-sm);
+  transition: border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+}
+
+.search-box:focus-within {
+  border-color: rgba(109, 124, 245, 0.55);
+  background: rgba(255, 255, 255, 0.07);
+  box-shadow: 0 0 0 3px rgba(109, 124, 245, 0.16);
+}
+
+.search-input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-base);
+}
+
+.search-input::placeholder {
+  color: var(--color-text-tertiary);
+}
+
+/* ========== 分類標籤（藍色區域） ========== */
+.tabs-container {
+  padding: var(--spacing-sm) var(--spacing-xl) var(--spacing-lg);
+  background: transparent;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  flex-shrink: 0;
+}
+
+.tabs-container::-webkit-scrollbar {
+  display: none;
+}
+
+.tabs {
+  display: flex;
+  gap: var(--spacing-sm);
+  min-width: min-content;
+}
+
+.tab {
+  padding: 7px var(--spacing-lg);
+  background: var(--glass);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: all 0.3s;
+  user-select: none;
+}
+
+.tab.active {
+  background: var(--brand-grad);
+  border-color: transparent;
+  color: #fff;
+  font-weight: 700;
+  box-shadow: 0 3px 12px rgba(109, 124, 245, 0.38);
+}
+
+/* ========== 主內容區域（綠色區域）========== */
+.content {
+  flex: 1;
+  padding: var(--spacing-sm) var(--spacing-xl) 132px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* ========== 工具卡片 ========== */
+/* 應用卡片：加大圓角 + 半透明玻璃質感 + 品牌描邊 */
+.tool-card {
+  background: var(--glass);
+  border-radius: var(--radius-xl);
+  padding: var(--spacing-lg) var(--spacing-xl);
+  margin-bottom: var(--spacing-md);
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-lg);
+  cursor: pointer;
+  transition: transform 0.25s ease, background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+  box-shadow: var(--shadow-card);
+  min-height: 92px;
+  border: 1px solid var(--color-border);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.tool-card:hover {
+  background: rgba(255, 255, 255, 0.075);
+  border-color: var(--color-border-light);
+  box-shadow: var(--shadow-lift);
+}
+
+.tool-card:active {
+  transform: scale(0.975);
+}
+
+.tool-icon {
+  width: 64px;
+  height: 64px;
+  border-radius: var(--radius-lg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 32px;
+  flex-shrink: 0;
+  box-shadow: 0 4px 14px rgba(3, 6, 20, 0.45);
+}
+
+.tool-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.tool-title {
+  color: var(--color-text-primary);
+  font-size: var(--font-size-md);
+  font-weight: 700;
+  margin-bottom: var(--spacing-xs);
+  letter-spacing: 0.01em;
+}
+
+.tool-description {
+  color: var(--color-text-tertiary);
+  font-size: var(--font-size-xs);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tool-arrow {
+  color: var(--color-text-tertiary);
+  font-size: var(--font-size-lg);
+  flex-shrink: 0;
+  transition: transform 0.2s ease, color 0.2s ease;
+}
+
+.tool-card:hover .tool-arrow {
+  color: var(--accent);
+  transform: translateX(2px);
+}
+
+/* ========== 底部抽屜（紅色區域）- 全螢幕極限 ========== */
+.bottom-sheet-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 999;
+  opacity: 0;
+  transition: opacity 0.3s;
+  pointer-events: none;
+}
+
+.bottom-sheet-overlay.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.bottom-sheet {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(180deg, #0b1122 0%, var(--color-bg-primary) 100%);
+  z-index: 1000;
+  width: 100%;
+  height: 100%;
+  max-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  transform: translateY(100%);
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  touch-action: none;
+}
+
+.bottom-sheet.active {
+  transform: translateY(0);
+}
+
+.bottom-sheet-handle {
+  width: 40px;
+  height: 4px;
+  background: rgba(255, 255, 255, 0.22);
+  border-radius: 2px;
+  margin: var(--spacing-lg) auto;
+  cursor: grab;
+}
+
+.bottom-sheet-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 var(--spacing-lg) var(--spacing-lg);
+  border-bottom: 1px solid var(--color-border);
+  flex-shrink: 0;
+}
+
+.bottom-sheet-title {
+  color: var(--color-text-primary);
+  font-size: var(--font-size-lg);
+  font-weight: 600;
+}
+
+.bottom-sheet-close {
+  font-size: var(--font-size-xl);
+  cursor: pointer;
+  color: var(--color-text-tertiary);
+}
+
+.bottom-sheet-content {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  padding: var(--spacing-lg);
+  width: 100%;
+}
+
+.bottom-sheet-content iframe {
+  width: 100%;
+  height: 100%;
+  border: none;
+  border-radius: var(--radius-md);
+}
+
+/* ========== 底部導航（黃色區域）- 獨立分開 ========== */
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: rgba(13, 20, 38, 0.86);
+  backdrop-filter: saturate(160%) blur(18px);
+  -webkit-backdrop-filter: saturate(160%) blur(18px);
+  border-top: 1px solid var(--color-border);
+  display: flex;
+  justify-content: space-around;
+  padding: var(--spacing-sm) 0 calc(var(--spacing-sm) + env(safe-area-inset-bottom, 0px));
+  z-index: 100;
+  flex-shrink: 0;
+}
+
+.nav-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: var(--spacing-xs);
+  color: var(--color-text-tertiary);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  cursor: pointer;
+  transition: color 0.2s ease;
+  user-select: none;
+}
+
+.nav-item.active {
+  color: var(--color-text-primary);
+}
+
+.nav-icon {
+  font-size: 22px;
+  line-height: 1.1;
+  transition: transform 0.25s ease, filter 0.25s ease;
+  filter: grayscale(0.55) opacity(0.75);
+}
+
+.nav-item.active .nav-icon {
+  transform: translateY(-2px) scale(1.08);
+  filter: none;
+}
+
+/* ========== 分類內容（模板系統）========== */
+.category-section {
+  display: none;
+}
+
+.category-section.active {
+  display: block;
+}
+
+/* ========== 區塊標題 ========== */
+.section-head {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  margin: var(--spacing-2xl) 0 var(--spacing-md);
+}
+
+.section-title {
+  color: var(--color-text-primary);
+  font-size: var(--font-size-md);
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.section-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 20px;
+  padding: 0 7px;
+  border-radius: var(--radius-pill);
+  background: var(--brand-grad);
+  color: #fff;
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+}
+
+/* ========== 分類選項卡（橫向標籤）========== */
+.category-tabs {
+  display: flex;
+  gap: var(--spacing-sm);
+  margin-bottom: var(--spacing-lg);
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.category-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.category-tab {
+  padding: 7px var(--spacing-lg);
+  background: var(--glass);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.category-tab.active {
+  background: var(--brand-grad);
+  border-color: transparent;
+  color: #fff;
+  font-weight: 700;
+  box-shadow: 0 3px 12px rgba(109, 124, 245, 0.38);
+}
+
+/* ========== 頁面容器 ========== */
+.page-section {
+  display: none;
+}
+
+.page-section.active {
+  display: block;
+}
+
+/* iOS 優化 */
+@supports (-webkit-touch-callout: none) {
+  body {
+    min-height: -webkit-fill-available;
+  }
+}
+</style>
+</head>
+<body>
+
+<!-- 頁面容器 -->
+<div class="page-wrapper">
+  
+  <!-- 頭部 -->
+  <div class="header">
+    <div class="brand" onclick="goBack()">
+      <div class="brand-mark">奮</div>
+      <div class="brand-text">
+        <div class="brand-title">奮進</div>
+        <div class="brand-sub">FENJIN</div>
+      </div>
+    </div>
+    <button type="button" class="login-btn" id="loginBtn" onclick="openLoginSheet()">登入</button>
+    <div class="mode-switch" id="modeSwitch" role="group" aria-label="模式切換">
+      <button type="button" class="mode-btn active" data-mode="tattoo" aria-pressed="true">刺青</button>
+      <button type="button" class="mode-btn" data-mode="sketch" aria-pressed="false">素描</button>
+      <button type="button" class="mode-btn" data-mode="sport" aria-pressed="false">運動</button>
+    </div>
+  </div>
+
+  <!-- 搜索欄 -->
+  <div class="search-container">
+    <div class="search-box">
+      <div style="font-size: 18px;">🔍</div>
+      <input type="text" class="search-input" placeholder="搜尋工具" id="searchInput" oninput="handleSearch()">
+    </div>
+  </div>
+
+  <!-- 分類標籤（藍色區域）- 主導航 -->
+  <div class="tabs-container">
+    <div class="tabs" id="mainTabs">
+      <div class="tab active" onclick="switchMainTab('tattoo')">刺青</div>
+      <div class="tab" onclick="switchMainTab('energy')">能量</div>
+      <div class="tab" onclick="switchMainTab('record')">紀錄</div>
+    </div>
+  </div>
+
+  <!-- 主內容區域（綠色區域） -->
+  <div class="content" id="mainContent">
+    
+    <!-- 目前模式分類（刺青 / 素描 / 運動）-->
+    <div id="tattooPage" class="page-section active">
+      <!-- 模式內部標籤 -->
+      <div class="category-tabs" id="tattooTabs"></div>
+      <!-- 模式內容 -->
+      <div id="tattooContent"></div>
+
+      <!-- 工具應用清單 -->
+      <div class="section-head">
+        <span class="section-title">應用工具</span>
+        <span class="section-badge" id="toolCount">0</span>
+      </div>
+      <div id="integrateGrid"></div>
+    </div>
+
+    <!-- 能量分類 -->
+    <div id="energyPage" class="page-section">
+      <!-- 能量內部標籤 -->
+      <div class="category-tabs" id="energyTabs"></div>
+      <!-- 能量內容 -->
+      <div id="energyContent"></div>
+    </div>
+
+    <!-- 紀錄分類 -->
+    <div id="recordPage" class="page-section">
+      <div id="recordContent"></div>
+    </div>
+
+  </div>
+
+</div>
+
+<!-- 底部抽屜（紅色區域）- 全螢幕極限 -->
+<div class="bottom-sheet-overlay" id="bottomSheetOverlay" onclick="closeBottomSheet()"></div>
+<div class="bottom-sheet" id="bottomSheet">
+  <div class="bottom-sheet-handle"></div>
+  <div class="bottom-sheet-header">
+    <div class="bottom-sheet-title" id="sheetTitle">工具</div>
+    <div class="bottom-sheet-close" onclick="closeBottomSheet()">✕</div>
+  </div>
+  <div class="bottom-sheet-content" id="sheetContent"></div>
+</div>
+
+<!-- 登入 / 帳號抽屜 -->
+<div class="bottom-sheet-overlay" id="loginOverlay" onclick="closeLoginSheet()"></div>
+<div class="bottom-sheet" id="loginSheet">
+  <div class="bottom-sheet-handle"></div>
+  <div class="bottom-sheet-header">
+    <div class="bottom-sheet-title" id="loginSheetTitle">雲端同步</div>
+    <div class="bottom-sheet-close" onclick="closeLoginSheet()">✕</div>
+  </div>
+  <div class="bottom-sheet-content">
+    <div id="loginBody"></div>
+  </div>
+</div>
+
+<!-- 底部導航（黃色區域）- 獨立分開 -->
+<div class="bottom-nav">
+  <div class="nav-item active" onclick="switchMainTab('tattoo')">
+    <div class="nav-icon">🖋</div>
+    <div>刺青</div>
+  </div>
+  <div class="nav-item" onclick="switchMainTab('energy')">
+    <div class="nav-icon">⚡</div>
+    <div>能量</div>
+  </div>
+  <div class="nav-item" onclick="switchMainTab('record')">
+    <div class="nav-icon">📝</div>
+    <div>紀錄</div>
+  </div>
+</div>
+
+<script>
+// ============ 儲存鍵值 ============
+const STORAGE_KEYS = {
+  TOOLS_LIST: 'integrateTool_toolsList',
+  TATTOO_CATEGORIES: 'integrateTool_tattooCategories',
+  ENERGY_CATEGORIES: 'integrateTool_energyCategories',
+  RECORDS: 'integrateTool_records',
+  CURRENT_MAIN_TAB: 'integrateTool_currentMainTab',
+  CURRENT_MODE: 'fenjin_currentMode'
+};
+
+/* ============ 右上角模式（刺青 / 素描 / 運動）============
+   三種模式共用同一套分類模板系統與資料模型，
+   各自擁有獨立的 localStorage 儲存鍵。
+   ================================================ */
+const MODES = {
+  tattoo: {
+    key: 'tattoo',
+    label: '刺青',
+    icon: '🖋',
+    storageKey: STORAGE_KEYS.TATTOO_CATEGORIES,
+    defaultCategories: [
+      { id: 'tattoo_cat1', name: '計數器', icon: '🔢', color: '#FF8A80', items: [] },
+      { id: 'tattoo_cat2', name: '統計', icon: '📊', color: '#82B1FF', items: [] }
+    ]
+  },
+  sketch: {
+    key: 'sketch',
+    label: '素描',
+    icon: '✏️',
+    storageKey: 'fenjin_sketchCategories',
+    defaultCategories: [
+      { id: 'sketch_cat1', name: '素描本', icon: '✏️', color: '#B388FF', items: [] },
+      { id: 'sketch_cat2', name: '參考', icon: '🖼️', color: '#64B5F6', items: [] }
+    ]
+  },
+  sport: {
+    key: 'sport',
+    label: '運動',
+    icon: '🏋️',
+    storageKey: 'fenjin_sportCategories',
+    defaultCategories: [
+      { id: 'sport_cat1', name: '訓練', icon: '🏋️', color: '#69F0AE', items: [] },
+      { id: 'sport_cat2', name: '數據', icon: '📈', color: '#FFD54F', items: [] }
+    ]
+  }
+};
+
+const MODE_ORDER = ['tattoo', 'sketch', 'sport'];
+
+// ============ 整合分類工具（可無限延續）============
+const DEFAULT_TOOLS = [
+  {
+    id: 'tool1',
+    title: '工具1',
+    description: 'apple1 功能說明',
+    icon: '🍎',
+    color: '#FF8A80',
+    url: 'https://30ta2.github.io/ap/apple1.html'
+  },
+  {
+    id: 'tool2',
+    title: '工具2',
+    description: 'apple2 功能說明',
+    icon: '🍏',
+    color: '#82B1FF',
+    url: 'https://30ta2.github.io/ap/apple2.html'
+  },
+  {
+    id: 'tool3',
+    title: '工具3',
+    description: '自訂工具說明',
+    icon: '🔧',
+    color: '#FFD54F',
+    url: ''
+  },
+  {
+    id: 'tool4',
+    title: '工具4',
+    description: '自訂工具說明',
+    icon: '📊',
+    color: '#69F0AE',
+    url: ''
+  },
+  {
+    id: 'tool5',
+    title: '工具5',
+    description: '自訂工具說明',
+    icon: '⚙️',
+    color: '#B388FF',
+    url: ''
+  },
+  {
+    id: 'tool6',
+    title: '工具6',
+    description: '自訂工具說明',
+    icon: '🎯',
+    color: '#64B5F6',
+    url: ''
+  },
+  {
+    id: 'tool7',
+    title: '工具7',
+    description: '自訂工具說明',
+    icon: '💡',
+    color: '#FF8A65',
+    url: ''
+  },
+  {
+    id: 'tool8',
+    title: '工具8',
+    description: '自訂工具說明',
+    icon: '🚀',
+    color: '#FFD740',
+    url: ''
+  }
+];
+
+// ============ 刺青分類模板 ============
+const DEFAULT_TATTOO_CATEGORIES = [
+  {
+    id: 'tattoo_cat1',
+    name: '計數器',
+    icon: '🔢',
+    color: '#FF8A80',
+    items: []
+  },
+  {
+    id: 'tattoo_cat2',
+    name: '統計',
+    icon: '📊',
+    color: '#82B1FF',
+    items: []
+  }
+];
+
+// ============ 能量分類模板 ============
+const DEFAULT_ENERGY_CATEGORIES = [
+  {
+    id: 'energy_cat1',
+    name: '計數器',
+    icon: '🔢',
+    color: '#FFD54F',
+    items: []
+  },
+  {
+    id: 'energy_cat2',
+    name: '統計',
+    icon: '📈',
+    color: '#69F0AE',
+    items: []
+  }
+];
+
+// ============ 全局變數 ============
+let allTools = [];
+let tattooCategories = [];
+let energyCategories = [];
+let currentMainTab = 'integrate';
+let currentTattooTab = '';
+let currentEnergyTab = '';
+let sheetStartY = 0;
+let sheetCurrentY = 0;
+
+/* 各模式的分類資料快取（key = mode key） */
+let modeCategories = {
+  tattoo: [],
+  sketch: [],
+  sport: []
+};
+let currentMode = 'tattoo';
+
+// ============ 初始化 ============
+function initApp() {
+  loadAllData();
+  loadCurrentMode();
+  renderIntegrate();
+  renderEnergyCategories();
+  setupBottomSheetGestures();
+  setupModeSwitch();
+  applyMode(currentMode, true);
+}
+
+/* 讀取目前模式（預設刺青） */
+function loadCurrentMode() {
+  const saved = localStorage.getItem(STORAGE_KEYS.CURRENT_MODE);
+  currentMode = MODES[saved] ? saved : 'tattoo';
+}
+
+/* 依模式載入該模式自己的分類資料 */
+function loadModeCategories(modeKey) {
+  const mode = MODES[modeKey];
+  const raw = localStorage.getItem(mode.storageKey);
+  const data = raw ? JSON.parse(raw) : mode.defaultCategories;
+  modeCategories[modeKey] = data;
+  if (!raw) localStorage.setItem(mode.storageKey, JSON.stringify(data));
+  return data;
+}
+
+/* 儲存指定模式的分類資料 */
+function saveModeCategories(modeKey) {
+  localStorage.setItem(MODES[modeKey].storageKey, JSON.stringify(modeCategories[modeKey]));
+}
+
+function loadAllData() {
+  const toolsData = localStorage.getItem(STORAGE_KEYS.TOOLS_LIST);
+  allTools = toolsData ? JSON.parse(toolsData) : DEFAULT_TOOLS;
+  if (!toolsData) localStorage.setItem(STORAGE_KEYS.TOOLS_LIST, JSON.stringify(allTools));
+
+  tattooCategories = loadModeCategories('tattoo');
+  loadModeCategories('sketch');
+  loadModeCategories('sport');
+
+  const energyData = localStorage.getItem(STORAGE_KEYS.ENERGY_CATEGORIES);
+  energyCategories = energyData ? JSON.parse(energyData) : DEFAULT_ENERGY_CATEGORIES;
+  if (!energyData) localStorage.setItem(STORAGE_KEYS.ENERGY_CATEGORIES, JSON.stringify(energyCategories));
+}
+
+function saveAllData() {
+  localStorage.setItem(STORAGE_KEYS.TOOLS_LIST, JSON.stringify(allTools));
+  saveModeCategories('tattoo');
+  saveModeCategories('sketch');
+  saveModeCategories('sport');
+  localStorage.setItem(STORAGE_KEYS.ENERGY_CATEGORIES, JSON.stringify(energyCategories));
+
+  // 已登入時自動同步到雲端（失敗不影響本機操作）
+  const api = window.FenjinSync;
+  if (api && api.isSignedIn()) {
+    clearTimeout(window.__fenjinSyncTimer);
+    window.__fenjinSyncTimer = setTimeout(() => syncPush(false), 1200);
+  }
+}
+
+// ============ 整合分類渲染 ============
+function renderIntegrate() {
+  const grid = document.getElementById('integrateGrid');
+  if (!grid) return;
+  grid.innerHTML = '';
+
+  const badge = document.getElementById('toolCount');
+  if (badge) badge.textContent = allTools.length;
+
+  allTools.forEach(tool => {
+    const card = document.createElement('div');
+    card.className = 'tool-card';
+    card.onclick = () => openTool(tool);
+
+    const gradientColor = adjustColor(tool.color, -20);
+    card.innerHTML = `
+      <div class="tool-icon" style="background: linear-gradient(135deg, ${tool.color} 0%, ${gradientColor} 100%);">
+        ${tool.icon}
+      </div>
+      <div class="tool-content">
+        <div class="tool-title">${tool.title}</div>
+        <div class="tool-description">${tool.description}</div>
+      </div>
+      <div class="tool-arrow">›</div>
+    `;
+
+    grid.appendChild(card);
+  });
+}
+
+// ============ 模式切換器（刺青 / 素描 / 運動）============
+function setupModeSwitch() {
+  const wrap = document.getElementById('modeSwitch');
+  if (!wrap) return;
+
+  wrap.querySelectorAll('.mode-btn').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      const mode = btn.getAttribute('data-mode');
+      if (mode && mode !== currentMode) applyMode(mode);
+    });
+  });
+}
+
+/* 套用模式：切換資料來源、UI 狀態與底部導航文案 */
+function applyMode(modeKey, silent) {
+  if (!MODES[modeKey]) return;
+  currentMode = modeKey;
+  localStorage.setItem(STORAGE_KEYS.CURRENT_MODE, modeKey);
+
+  // 該模式的分類資料
+  tattooCategories = modeCategories[modeKey] || loadModeCategories(modeKey);
+
+  // 右上角按鈕樣式
+  document.querySelectorAll('#modeSwitch .mode-btn').forEach(btn => {
+    const on = btn.getAttribute('data-mode') === modeKey;
+    btn.classList.toggle('active', on);
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+
+  // 主標籤列第一個籤同步為目前模式的標題
+  const mainTab = document.querySelector('#mainTabs .tab');
+  if (mainTab) mainTab.textContent = MODES[modeKey].label;
+
+  // 底部導航第一個項目同步
+  const navFirst = document.querySelector('.bottom-nav .nav-item');
+  if (navFirst) {
+    const navLabel = navFirst.querySelector('div:last-child');
+    if (navLabel) navLabel.textContent = MODES[modeKey].label;
+    const navIcon = navFirst.querySelector('.nav-icon');
+    if (navIcon) navIcon.textContent = MODES[modeKey].icon || '🎨';
+  }
+
+  // 重新渲染分類頁內容
+  renderTattooCategories();
+
+  if (!silent) {
+    // 切換後回到第一個分類頁，讓使用者立刻看到內容
+    switchMainTab('tattoo');
+  }
+}
+
+// ============ 刺青分類模板系統（共用於三種模式）============
+function renderTattooCategories() {
+  const tabsContainer = document.getElementById('tattooTabs');
+  const contentContainer = document.getElementById('tattooContent');
+  if (!tabsContainer || !contentContainer) return;
+
+  // 確保渲染的是目前模式的資料
+  if (modeCategories[currentMode]) {
+    tattooCategories = modeCategories[currentMode];
+  }
+
+  tabsContainer.innerHTML = '';
+  contentContainer.innerHTML = '';
+
+  tattooCategories.forEach((category, index) => {
+    const tab = document.createElement('div');
+    tab.className = `category-tab ${index === 0 ? 'active' : ''}`;
+    tab.textContent = category.name;
+    tab.onclick = () => switchTattooTab(category.id);
+    tabsContainer.appendChild(tab);
+  });
+
+  if (tattooCategories.length > 0) {
+    currentTattooTab = tattooCategories[0].id;
+    renderTattooTabContent(currentTattooTab);
+  }
+}
+
+function switchTattooTab(categoryId) {
+  currentTattooTab = categoryId;
+  
+  document.querySelectorAll('#tattooTabs .category-tab').forEach(tab => {
+    tab.classList.remove('active');
+  });
+  event.target.classList.add('active');
+
+  renderTattooTabContent(categoryId);
+}
+
+function renderTattooTabContent(categoryId) {
+  const category = tattooCategories.find(c => c.id === categoryId);
+  const contentContainer = document.getElementById('tattooContent');
+  
+  if (!category) return;
+
+  contentContainer.innerHTML = '';
+
+  if (category.items.length === 0) {
+    contentContainer.innerHTML = `
+      <div style="text-align: center; padding: 40px; color: var(--color-text-tertiary);">
+        <div style="font-size: 48px; margin-bottom: 16px;">📭</div>
+        <p>此分類暫無內容</p>
+        <p style="font-size: var(--font-size-sm); margin-top: 16px;">點擊下方按鈕添加</p>
+      </div>
+      <button onclick="addTattooItem('${categoryId}')" style="width: 100%; padding: var(--spacing-lg); background: var(--color-bg-tertiary); border: 1px solid var(--color-border); color: var(--color-text-secondary); border-radius: var(--radius-md); cursor: pointer; margin-top: 16px;">➕ 添加新項目</button>
+    `;
+    return;
+  }
+
+  category.items.forEach(item => {
+    const itemCard = document.createElement('div');
+    itemCard.className = 'tool-card';
+    itemCard.style.marginBottom = 'var(--spacing-sm)';
+    itemCard.onclick = () => openTool({title: item.title, url: item.url});
+
+    itemCard.innerHTML = `
+      <div style="flex: 1;">
+        <div class="tool-title">${item.title || '未命名'}</div>
+        <div class="tool-description">${item.url || '無連結'}</div>
+      </div>
+      <div style="display: flex; gap: 8px;">
+        <button onclick="event.stopPropagation(); editTattooItem('${categoryId}', '${item.id}')" style="background: none; border: none; color: var(--color-text-tertiary); cursor: pointer; font-size: 18px;">✏️</button>
+        <button onclick="event.stopPropagation(); deleteTattooItem('${categoryId}', '${item.id}')" style="background: none; border: none; color: #ff6b6b; cursor: pointer; font-size: 18px;">🗑️</button>
+      </div>
+    `;
+
+    contentContainer.appendChild(itemCard);
+  });
+
+  const addBtn = document.createElement('button');
+  addBtn.innerHTML = '➕ 添加新項目';
+  addBtn.onclick = () => addTattooItem(categoryId);
+  addBtn.style.cssText = 'width: 100%; padding: var(--spacing-lg); background: var(--color-bg-tertiary); border: 1px solid var(--color-border); color: var(--color-text-secondary); border-radius: var(--radius-md); cursor: pointer; margin-top: var(--spacing-lg);';
+  
+  contentContainer.appendChild(addBtn);
+}
+
+function addTattooItem(categoryId) {
+  const title = prompt('請輸入項目名稱:');
+  if (!title) return;
+
+  const url = prompt('請輸入 HTML 連結:');
+  if (!url) return;
+
+  const category = tattooCategories.find(c => c.id === categoryId);
+  if (category) {
+    category.items.push({
+      id: Date.now().toString(),
+      title: title,
+      url: url
+    });
+    saveAllData();
+    renderTattooTabContent(categoryId);
+  }
+}
+
+function editTattooItem(categoryId, itemId) {
+  const category = tattooCategories.find(c => c.id === categoryId);
+  const item = category.items.find(i => i.id === itemId);
+  
+  if (item) {
+    const newTitle = prompt('編輯名稱:', item.title);
+    if (newTitle !== null) item.title = newTitle;
+    
+    const newUrl = prompt('編輯連結:', item.url);
+    if (newUrl !== null) item.url = newUrl;
+    
+    saveAllData();
+    renderTattooTabContent(categoryId);
+  }
+}
+
+function deleteTattooItem(categoryId, itemId) {
+  if (confirm('確定要刪除此項目嗎？')) {
+    const category = tattooCategories.find(c => c.id === categoryId);
+    if (category) {
+      category.items = category.items.filter(i => i.id !== itemId);
+      saveAllData();
+      renderTattooTabContent(categoryId);
+    }
+  }
+}
+
+// ============ 能量分類模板系統 ============
+function renderEnergyCategories() {
+  const tabsContainer = document.getElementById('energyTabs');
+  const contentContainer = document.getElementById('energyContent');
+  
+  tabsContainer.innerHTML = '';
+  contentContainer.innerHTML = '';
+
+  energyCategories.forEach((category, index) => {
+    const tab = document.createElement('div');
+    tab.className = `category-tab ${index === 0 ? 'active' : ''}`;
+    tab.textContent = category.name;
+    tab.onclick = () => switchEnergyTab(category.id);
+    tabsContainer.appendChild(tab);
+  });
+
+  if (energyCategories.length > 0) {
+    currentEnergyTab = energyCategories[0].id;
+    renderEnergyTabContent(currentEnergyTab);
+  }
+}
+
+function switchEnergyTab(categoryId) {
+  currentEnergyTab = categoryId;
+  
+  document.querySelectorAll('#energyTabs .category-tab').forEach(tab => {
+    tab.classList.remove('active');
+  });
+  event.target.classList.add('active');
+
+  renderEnergyTabContent(categoryId);
+}
+
+function renderEnergyTabContent(categoryId) {
+  const category = energyCategories.find(c => c.id === categoryId);
+  const contentContainer = document.getElementById('energyContent');
+  
+  if (!category) return;
+
+  contentContainer.innerHTML = '';
+
+  if (category.items.length === 0) {
+    contentContainer.innerHTML = `
+      <div style="text-align: center; padding: 40px; color: var(--color-text-tertiary);">
+        <div style="font-size: 48px; margin-bottom: 16px;">📭</div>
+        <p>此分類暫無內容</p>
+        <p style="font-size: var(--font-size-sm); margin-top: 16px;">點擊下方按鈕添加</p>
+      </div>
+      <button onclick="addEnergyItem('${categoryId}')" style="width: 100%; padding: var(--spacing-lg); background: var(--color-bg-tertiary); border: 1px solid var(--color-border); color: var(--color-text-secondary); border-radius: var(--radius-md); cursor: pointer; margin-top: 16px;">➕ 添加新項目</button>
+    `;
+    return;
+  }
+
+  category.items.forEach(item => {
+    const itemCard = document.createElement('div');
+    itemCard.className = 'tool-card';
+    itemCard.style.marginBottom = 'var(--spacing-sm)';
+    itemCard.onclick = () => openTool({title: item.title, url: item.url});
+
+    itemCard.innerHTML = `
+      <div style="flex: 1;">
+        <div class="tool-title">${item.title || '未命名'}</div>
+        <div class="tool-description">${item.url || '無連結'}</div>
+      </div>
+      <div style="display: flex; gap: 8px;">
+        <button onclick="event.stopPropagation(); editEnergyItem('${categoryId}', '${item.id}')" style="background: none; border: none; color: var(--color-text-tertiary); cursor: pointer; font-size: 18px;">✏️</button>
+        <button onclick="event.stopPropagation(); deleteEnergyItem('${categoryId}', '${item.id}')" style="background: none; border: none; color: #ff6b6b; cursor: pointer; font-size: 18px;">🗑️</button>
+      </div>
+    `;
+
+    contentContainer.appendChild(itemCard);
+  });
+
+  const addBtn = document.createElement('button');
+  addBtn.innerHTML = '➕ 添加新項目';
+  addBtn.onclick = () => addEnergyItem(categoryId);
+  addBtn.style.cssText = 'width: 100%; padding: var(--spacing-lg); background: var(--color-bg-tertiary); border: 1px solid var(--color-border); color: var(--color-text-secondary); border-radius: var(--radius-md); cursor: pointer; margin-top: var(--spacing-lg);';
+  
+  contentContainer.appendChild(addBtn);
+}
+
+function addEnergyItem(categoryId) {
+  const title = prompt('請輸入項目名稱:');
+  if (!title) return;
+
+  const url = prompt('請輸入 HTML 連結:');
+  if (!url) return;
+
+  const category = energyCategories.find(c => c.id === categoryId);
+  if (category) {
+    category.items.push({
+      id: Date.now().toString(),
+      title: title,
+      url: url
+    });
+    saveAllData();
+    renderEnergyTabContent(categoryId);
+  }
+}
+
+function editEnergyItem(categoryId, itemId) {
+  const category = energyCategories.find(c => c.id === categoryId);
+  const item = category.items.find(i => i.id === itemId);
+  
+  if (item) {
+    const newTitle = prompt('編輯名稱:', item.title);
+    if (newTitle !== null) item.title = newTitle;
+    
+    const newUrl = prompt('編輯連結:', item.url);
+    if (newUrl !== null) item.url = newUrl;
+    
+    saveAllData();
+    renderEnergyTabContent(categoryId);
+  }
+}
+
+function deleteEnergyItem(categoryId, itemId) {
+  if (confirm('確定要刪除此項目嗎？')) {
+    const category = energyCategories.find(c => c.id === categoryId);
+    if (category) {
+      category.items = category.items.filter(i => i.id !== itemId);
+      saveAllData();
+      renderEnergyTabContent(categoryId);
+    }
+  }
+}
+
+// ============ 工具打開（Bottom Sheet） ============
+function openTool(tool) {
+  if (!tool.url) {
+    alert(`工具 "${tool.title}" 尚未設定頁面`);
+    return;
+  }
+
+  openBottomSheet(tool.title, `<iframe src="${tool.url}"></iframe>`);
+}
+
+// ============ Bottom Sheet 控制 ============
+function openBottomSheet(title, content) {
+  document.getElementById('sheetTitle').textContent = title;
+  document.getElementById('sheetContent').innerHTML = content;
+  document.getElementById('bottomSheet').classList.add('active');
+  document.getElementById('bottomSheetOverlay').classList.add('active');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeBottomSheet() {
+  document.getElementById('bottomSheet').classList.remove('active');
+  document.getElementById('bottomSheetOverlay').classList.remove('active');
+  document.body.style.overflow = 'auto';
+}
+
+function setupBottomSheetGestures() {
+  const sheet = document.getElementById('bottomSheet');
+  const handle = document.querySelector('.bottom-sheet-handle');
+  
+  if (!handle) return;
+
+  handle.addEventListener('touchstart', (e) => {
+    sheetStartY = e.touches[0].clientY;
+  });
+
+  handle.addEventListener('touchmove', (e) => {
+    sheetCurrentY = e.touches[0].clientY - sheetStartY;
+    if (sheetCurrentY > 0) {
+      sheet.style.transform = `translateY(${sheetCurrentY}px)`;
+    }
+  });
+
+  handle.addEventListener('touchend', () => {
+    if (sheetCurrentY > 100) {
+      closeBottomSheet();
+    } else {
+      sheet.style.transform = 'translateY(0)';
+    }
+    sheetStartY = 0;
+    sheetCurrentY = 0;
+  });
+}
+
+// ============ 頁面切換 ============
+function switchMainTab(tabName) {
+  currentMainTab = tabName;
+  localStorage.setItem(STORAGE_KEYS.CURRENT_MAIN_TAB, tabName);
+
+  // 更新標籤樣式：第一個籤 = 目前模式，後續為能量 / 紀錄
+  const tabs = document.querySelectorAll('#mainTabs .tab');
+  tabs.forEach(tab => tab.classList.remove('active'));
+  const tabIndexMap = { tattoo: 0, energy: 1, record: 2 };
+  if (tabIndexMap[tabName] !== undefined && tabs[tabIndexMap[tabName]]) {
+    tabs[tabIndexMap[tabName]].classList.add('active');
+  }
+
+  // 更新底部導航樣式
+  document.querySelectorAll('.nav-item').forEach(item => {
+    item.classList.remove('active');
+  });
+  const navIndexMap = { tattoo: 0, energy: 1, record: 2 };
+  if (navIndexMap[tabName] !== undefined) {
+    const nav = document.querySelectorAll('.nav-item')[navIndexMap[tabName]];
+    if (nav) nav.classList.add('active');
+  }
+
+  // 顯示對應頁面
+  document.querySelectorAll('.page-section').forEach(page => {
+    page.classList.remove('active');
+  });
+
+  switch(tabName) {
+    case 'tattoo':
+      document.getElementById('tattooPage').classList.add('active');
+      break;
+    case 'energy':
+      document.getElementById('energyPage').classList.add('active');
+      break;
+    case 'record':
+      document.getElementById('recordPage').classList.add('active');
+      break;
+  }
+}
+
+// ============ 搜索功能 ============
+function handleSearch() {
+  const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+
+  if (!searchTerm) {
+    renderIntegrate();
+    return;
+  }
+
+  const filtered = allTools.filter(tool =>
+    tool.title.toLowerCase().includes(searchTerm) ||
+    tool.description.toLowerCase().includes(searchTerm)
+  );
+
+  const grid = document.getElementById('integrateGrid');
+  grid.innerHTML = '';
+
+  const badge = document.getElementById('toolCount');
+  if (badge) badge.textContent = filtered.length;
+
+  filtered.forEach(tool => {
+    const card = document.createElement('div');
+    card.className = 'tool-card';
+    card.onclick = () => openTool(tool);
+
+    const gradientColor = adjustColor(tool.color, -20);
+    card.innerHTML = `
+      <div class="tool-icon" style="background: linear-gradient(135deg, ${tool.color} 0%, ${gradientColor} 100%);">
+        ${tool.icon}
+      </div>
+      <div class="tool-content">
+        <div class="tool-title">${tool.title}</div>
+        <div class="tool-description">${tool.description}</div>
+      </div>
+      <div class="tool-arrow">›</div>
+    `;
+
+    grid.appendChild(card);
+  });
+}
+
+// ============ 工具函數 ============
+function adjustColor(color, amount) {
+  const col = parseInt(color.slice(1), 16);
+  const r = Math.max(0, Math.min(255, (col >> 16) + amount));
+  const g = Math.max(0, Math.min(255, ((col >> 8) & 0xFF) + amount));
+  const b = Math.max(0, Math.min(255, (col & 0xFF) + amount));
+  return '#' + ((r << 16) | (g << 8) | b).toString(16).padStart(6, '0');
+}
+
+function goBack() {
+  closeBottomSheet();
+}
+
+function toggleMenu() {
+  alert('選單功能\n\n可在此添加：\n- 設定\n- 幫助\n- 關於');
+}
+
+// ============ 登入與雲端同步 ============
+function syncApi() {
+  return window.FenjinSync || null;
+}
+
+/* 收集 App 完整狀態（供雲端同步） */
+function collectState() {
+  return {
+    tools: allTools,
+    modes: {
+      tattoo: modeCategories.tattoo,
+      sketch: modeCategories.sketch,
+      sport: modeCategories.sport
+    },
+    energy: energyCategories,
+    currentMode: currentMode
+  };
+}
+
+/* 將雲端狀態合併回本地（僅補齊本地沒有的項目，不覆蓋本地修改） */
+function mergeState(remote) {
+  if (!remote || typeof remote !== 'object') return false;
+  let changed = false;
+
+  if (Array.isArray(remote.tools) && remote.tools.length > allTools.length) {
+    allTools = remote.tools;
+    localStorage.setItem(STORAGE_KEYS.TOOLS_LIST, JSON.stringify(allTools));
+    changed = true;
+  }
+
+  if (remote.modes && typeof remote.modes === 'object') {
+    MODE_ORDER.forEach(key => {
+      const remoteCats = remote.modes[key];
+      if (!Array.isArray(remoteCats)) return;
+      const localCats = modeCategories[key] || [];
+      const localIds = localCats.map(c => c.id);
+      const merged = localCats.slice();
+      remoteCats.forEach(c => {
+        if (!c || !c.id) return;
+        if (localIds.indexOf(c.id) === -1) {
+          merged.push(c);
+          changed = true;
+        } else {
+          const local = merged.find(m => m.id === c.id);
+          // 雲端項目較多 → 以雲端為準補齊
+          if (local && Array.isArray(c.items) && Array.isArray(local.items) && c.items.length > local.items.length) {
+            local.items = c.items;
+            changed = true;
+          }
+        }
+      });
+      modeCategories[key] = merged;
+      localStorage.setItem(MODES[key].storageKey, JSON.stringify(merged));
+    });
+    tattooCategories = modeCategories[currentMode] || [];
+  }
+
+  if (Array.isArray(remote.energy) && remote.energy.length > energyCategories.length) {
+    energyCategories = remote.energy;
+    localStorage.setItem(STORAGE_KEYS.ENERGY_CATEGORIES, JSON.stringify(energyCategories));
+    changed = true;
+  }
+
+  if (changed) {
+    renderIntegrate();
+    renderTattooCategories();
+    renderEnergyCategories();
+  }
+  return changed;
+}
+
+/* 推送到雲端 */
+function syncPush(showMsg) {
+  const api = syncApi();
+  if (!api || !api.isSignedIn()) return Promise.resolve({ ok: false });
+
+  return api.push(collectState()).then(res => {
+    if (res.ok) {
+      setSyncStatus('on', '已同步到雲端');
+      if (showMsg) showToast('✅ 已同步到雲端');
+    } else {
+      setSyncStatus('off', '同步失敗');
+      if (showMsg) showToast('❌ 同步失敗');
+    }
+    return res;
+  });
+}
+
+/* 從雲端拉取並合併 */
+function syncPull() {
+  const api = syncApi();
+  if (!api || !api.isSignedIn()) return Promise.resolve({ ok: false });
+
+  setSyncStatus('busy', '同步中…');
+  return api.pull().then(res => {
+    if (res.ok) {
+      mergeState(res.data ? res.data.payload : null);
+      setSyncStatus('on', '已連線雲端');
+    } else {
+      setSyncStatus('off', '離線模式');
+    }
+    return res;
+  });
+}
+
+function setSyncStatus(state, text) {
+  const dot = document.getElementById('syncDot');
+  if (dot) {
+    dot.className = 'sync-dot ' + (state === 'on' ? 'on' : state === 'busy' ? 'busy' : 'off');
+  }
+  const label = document.getElementById('syncLabel');
+  if (label && text) label.textContent = text;
+}
+
+/* 簡單提示 */
+function showToast(msg) {
+  let el = document.getElementById('fenjinToast');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'fenjinToast';
+    el.style.cssText = 'position:fixed;left:50%;bottom:110px;transform:translateX(-50%) translateY(12px);z-index:2000;padding:10px 18px;border-radius:999px;background:rgba(13,20,38,.95);border:1px solid rgba(255,255,255,.14);color:#fff;font-size:13px;font-weight:600;opacity:0;transition:opacity .25s ease,transform .25s ease;pointer-events:none;backdrop-filter:blur(10px);';
+    document.body.appendChild(el);
+  }
+  el.textContent = msg;
+  requestAnimationFrame(() => {
+    el.style.opacity = '1';
+    el.style.transform = 'translateX(-50%) translateY(0)';
+  });
+  setTimeout(() => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateX(-50%) translateY(12px)';
+  }, 2200);
+}
+
+/* ---------- 登入抽屜 ---------- */
+function openLoginSheet() {
+  const api = syncApi();
+  const body = document.getElementById('loginBody');
+  if (!body) return;
+
+  if (!api || !api.isConfigured()) {
+    body.innerHTML = `
+      <div class="auth-form">
+        <div class="auth-msg err">尚未設定 Supabase，目前為純本機模式。</div>
+      </div>`;
+  } else if (api.isSignedIn()) {
+    const user = api.currentUser() || {};
+    body.innerHTML = `
+      <div class="auth-user">
+        <div class="auth-user-email">${escapeHtml(user.email || '已登入')}</div>
+        <div class="auth-user-sub">雲端同步已啟用</div>
+        <div class="auth-actions">
+          <button class="auth-submit" onclick="handleSyncNow()">立即同步</button>
+          <button class="auth-secondary" onclick="handleSignOut()">登出</button>
+        </div>
+        <div class="sync-status">
+          <span class="sync-dot on" id="syncDot"></span>
+          <span id="syncLabel">已連線雲端</span>
+        </div>
+      </div>`;
+  } else {
+    renderAuthForm('signin');
+  }
+
+  document.getElementById('loginSheet').classList.add('active');
+  document.getElementById('loginOverlay').classList.add('active');
+  document.body.style.overflow = 'hidden';
+}
+
+function renderAuthForm(mode) {
+  const isSignUp = mode === 'signup';
+  const body = document.getElementById('loginBody');
+  body.innerHTML = `
+    <div class="auth-form">
+      <div class="auth-field">
+        <label class="auth-label" for="authEmail">Email</label>
+        <input type="email" class="auth-input" id="authEmail" autocomplete="email" placeholder="you@example.com">
+      </div>
+      <div class="auth-field">
+        <label class="auth-label" for="authPassword">密碼</label>
+        <input type="password" class="auth-input" id="authPassword" autocomplete="${isSignUp ? 'new-password' : 'current-password'}" placeholder="至少 6 個字元">
+      </div>
+      <button class="auth-submit" id="authSubmit" onclick="handleAuthSubmit('${mode}')">${isSignUp ? '註冊' : '登入'}</button>
+      <div id="authMsg"></div>
+      <span class="auth-toggle" onclick="renderAuthForm('${isSignUp ? 'signin' : 'signup'}')">${isSignUp ? '已有帳號？前往登入' : '沒有帳號？前往註冊'}</span>
+    </div>`;
+}
+
+function closeLoginSheet() {
+  document.getElementById('loginSheet').classList.remove('active');
+  document.getElementById('loginOverlay').classList.remove('active');
+  document.body.style.overflow = 'auto';
+}
+
+function handleAuthSubmit(mode) {
+  const api = syncApi();
+  if (!api) return;
+
+  const email = (document.getElementById('authEmail') || {}).value || '';
+  const password = (document.getElementById('authPassword') || {}).value || '';
+  const btn = document.getElementById('authSubmit');
+  const msg = document.getElementById('authMsg');
+
+  if (!email || !password) {
+    msg.className = 'auth-msg err';
+    msg.textContent = '請填寫 Email 與密碼';
+    return;
+  }
+
+  btn.disabled = true;
+  btn.textContent = '處理中…';
+
+  const p = mode === 'signup' ? api.signUp(email, password) : api.signIn(email, password);
+
+  p.then(res => {
+    btn.disabled = false;
+    btn.textContent = mode === 'signup' ? '註冊' : '登入';
+    if (!res.ok) {
+      msg.className = 'auth-msg err';
+      msg.textContent = res.error || '操作失敗';
+      return;
+    }
+    msg.className = 'auth-msg ok';
+    msg.textContent = mode === 'signup' ? '註冊成功，請前往登入' : '登入成功，正在同步…';
+    if (mode === 'signup') {
+      setTimeout(() => renderAuthForm('signin'), 1200);
+      return;
+    }
+    updateLoginBtn();
+    setSyncStatus('busy', '同步中…');
+    syncPull().then(() => syncPush(false));
+    setTimeout(() => {
+      openLoginSheet();
+      showToast('✅ 已登入並同步');
+    }, 400);
+  });
+}
+
+function handleSignOut() {
+  const api = syncApi();
+  if (api) api.signOut();
+  updateLoginBtn();
+  setSyncStatus('off', '純本機模式');
+  closeLoginSheet();
+  showToast('已登出，回到純本機模式');
+}
+
+function handleSyncNow() {
+  syncPush(true);
+}
+
+function updateLoginBtn() {
+  const api = syncApi();
+  const btn = document.getElementById('loginBtn');
+  if (!btn) return;
+  const signed = !!(api && api.isSignedIn());
+  btn.textContent = signed ? '我的' : '登入';
+  btn.classList.toggle('signed-in', signed);
+}
+
+function escapeHtml(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
+
+// ============ 初始化應用 ============
+window.addEventListener('DOMContentLoaded', () => {
+  initApp();
+  updateLoginBtn();
+  setSyncStatus('off', '純本機模式');
+
+  // 登入後自動同步
+  const api = syncApi();
+  if (api && api.isConfigured() && api.isSignedIn()) {
+    setSyncStatus('busy', '同步中…');
+    syncPull().then(() => syncPush(false));
+  }
+});
+</script>
+
+</body>
+</html>
